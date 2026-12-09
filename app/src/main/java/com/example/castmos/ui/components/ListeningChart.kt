@@ -53,7 +53,7 @@ fun ListeningActivityCard(
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
     ) {
         PeriodSelector(period, onPeriodSelected)
-        Spacer(Modifier.height(9.dp))
+        Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text("Listening time", style = CastmosType.Label.copy(fontWeight = FontWeight.Medium), color = CastmosColors.TextSecondary)

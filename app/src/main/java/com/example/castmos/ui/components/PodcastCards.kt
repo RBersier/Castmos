@@ -92,7 +92,7 @@ fun TrendingTile(
         modifier = modifier
             .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorder, shape)
             .clickable(onClickLabel = "Open ${show.title}", onClick = onClick)
-            .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 8.dp),
+            .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp),
     ) {
         ShowCover(show, size = coverSize, cornerRadius = 12.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(6.dp))
@@ -204,15 +204,15 @@ fun LibraryCard(
     val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = modifier
-            .height(112.dp)
+            .height(100.dp)
             .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorderSoft, shape)
             .clickable(onClickLabel = "Open $label", onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
-                    .size(32.dp)
+                    .size(30.dp)
                     .cardSurface(Color(0xFF332249), Color(0xFF332249), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) {
@@ -221,7 +221,7 @@ fun LibraryCard(
             Spacer(Modifier.weight(1f))
             Icon(CastmosIcons.ChevronSmall, null, tint = CastmosColors.TextSecondary, modifier = Modifier.size(8.dp))
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
         Text(count.toString(), style = CastmosType.Heading, color = CastmosColors.TextPrimary)
         Text(label, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextSecondary)
     }

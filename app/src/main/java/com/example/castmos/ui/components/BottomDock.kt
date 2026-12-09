@@ -58,7 +58,7 @@ fun BottomDock(
         MiniPlayer(
             player = player,
             onOpen = onOpenNowPlaying,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp),
         )
         Box(
             Modifier
@@ -151,7 +151,7 @@ fun BottomNavigation(
             .fillMaxWidth()
             .background(CastmosColors.NavBar)
             .navigationBarsPadding()
-            .height(72.dp)
+            .height(64.dp)
             .padding(horizontal = 8.dp)
             .selectableGroup(),
     ) {
@@ -173,7 +173,7 @@ private fun NavItem(
     Column(
         modifier = modifier
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
-            .padding(top = 6.dp),
+            .padding(top = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {

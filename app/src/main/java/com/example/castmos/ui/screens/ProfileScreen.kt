@@ -51,15 +51,15 @@ fun ProfileScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
             style = CastmosType.Display,
             color = CastmosColors.TextPrimary,
             modifier = Modifier
-                .padding(top = 16.dp)
+                .padding(top = 8.dp)
                 .semantics { heading() },
         )
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
         IdentityCard(vm)
 
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(18.dp))
         SectionHeader("Library")
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             LibraryCard(
                 count = vm.library.likedEpisodeIds.size,
@@ -77,20 +77,20 @@ fun ProfileScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
             )
         }
 
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(16.dp))
         SectionHeader("Listening stats")
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
         ListeningActivityCard(period = vm.listeningPeriod, onPeriodSelected = vm::selectPeriod)
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
         Text("Lifetime totals", style = CastmosType.Title, color = CastmosColors.TextPrimary, modifier = Modifier.semantics { heading() })
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MetricTile("14", "Shows completed", Modifier.weight(1f))
             MetricTile("8", "Active shows", Modifier.weight(1f))
             MetricTile("386", "Episodes played", Modifier.weight(1f))
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(12.dp))
     }
 }
 
@@ -100,10 +100,10 @@ private fun IdentityCard(vm: CastmosViewModel) {
         modifier = Modifier
             .fillMaxWidth()
             .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorderSoft, RoundedCornerShape(20.dp))
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AstronautAvatar()
+        AstronautAvatar(size = 72.dp)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -128,7 +128,6 @@ private fun IdentityCard(vm: CastmosViewModel) {
                     background = Color.Transparent,
                     border = Color(0xFF634E81),
                     textColor = CastmosColors.Lavender,
-                    modifier = Modifier.padding(vertical = 4.dp),
                 )
             }
         }

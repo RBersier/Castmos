@@ -53,34 +53,35 @@ fun SearchScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
             .padding(contentPadding)
             .padding(horizontal = 24.dp),
     ) {
-        Box(Modifier.fillMaxWidth().padding(top = 13.dp)) {
+        Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
             Text("Search", style = CastmosType.Display, color = CastmosColors.TextPrimary, modifier = Modifier.semantics { heading() })
             Constellation(Modifier.align(Alignment.CenterEnd))
         }
-        Spacer(Modifier.height(17.dp))
+        Spacer(Modifier.height(12.dp))
         SearchFieldButton(
             placeholder = vm.search.placeholder,
             onClick = { vm.openOverlay(Overlay.SearchFocus) },
         )
 
-        Spacer(Modifier.height(14.dp))
-        SectionHeader("Trending", onSeeMore = { vm.navigate(Screen.Trending) })
         Spacer(Modifier.height(6.dp))
+        SectionHeader("Trending", onSeeMore = { vm.navigate(Screen.Trending) })
+        Spacer(Modifier.height(2.dp))
         GridRows(items = Catalog.trending.take(6), columns = 3, spacing = 8.dp) { show, modifier ->
-            TrendingTile(show, onClick = { vm.openOverlay(Overlay.ShowDetail(show.id)) }, modifier = modifier)
+            TrendingTile(show, onClick = { vm.openOverlay(Overlay.ShowDetail(show.id)) }, modifier = modifier, coverSize = 60.dp)
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(10.dp))
         SectionHeader("Browse categories", onSeeMore = { vm.navigate(Screen.BrowseCategories) })
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(2.dp))
         GridRows(items = Catalog.categories.take(6), columns = 2, spacing = 8.dp) { category, modifier ->
             CategoryTile(
                 category,
                 onClick = { vm.openOverlay(Overlay.CollectionDetail(category.name, CollectionKind.Category)) },
                 modifier = modifier,
+                height = 64.dp,
             )
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(12.dp))
     }
 }
 
@@ -90,7 +91,7 @@ private fun SearchFieldButton(placeholder: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(50.dp)
             .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorder, RoundedCornerShape(20.dp))
             .clickable(role = Role.Button, onClickLabel = "Search", onClick = onClick)
             .padding(horizontal = 18.dp),
