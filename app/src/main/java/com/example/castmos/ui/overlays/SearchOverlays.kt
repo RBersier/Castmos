@@ -1,6 +1,8 @@
 package com.example.castmos.ui.overlays
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,7 +84,7 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
     val listScroll = rememberScrollState()
     LaunchedEffect(query) { listScroll.scrollTo(0) }
 
-    OverlayPanel(title = "Search", border = CastmosColors.SurfaceBorder, modifier = Modifier.fillMaxHeight(), scrollable = false) {
+    OverlayPanel(title = "Search", border = MaterialTheme.colorScheme.outline, modifier = Modifier.fillMaxHeight(), scrollable = false) {
         OverlayHeader("Search", onBack = vm::popOverlay)
 
         // Champ de saisie : `OutlinedTextField` Material 3.
@@ -92,7 +94,7 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
             placeholder = { Text(search.placeholder, style = CastmosType.Title.copy(fontWeight = FontWeight.Normal)) },
             leadingIcon = { Icon(CastmosIcons.Magnifier, null, modifier = Modifier.size(18.dp)) },
             trailingIcon = if (query.isNotEmpty()) {
-                { TextButton(onClick = { submit(query) }, colors = ButtonDefaults.textButtonColors(contentColor = CastmosColors.Lavender)) { Text("Go", style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold)) } }
+                { TextButton(onClick = { submit(query) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.tertiary)) { Text("Go", style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold)) } }
             } else null,
             singleLine = true,
             textStyle = CastmosType.Title,
@@ -100,19 +102,19 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
             keyboardActions = KeyboardActions(onSearch = { submit(query) }),
             shape = RoundedCornerShape(20.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = CastmosColors.TextPrimary,
-                unfocusedTextColor = CastmosColors.TextPrimary,
-                focusedContainerColor = CastmosColors.Surface,
-                unfocusedContainerColor = CastmosColors.Surface,
-                focusedBorderColor = CastmosColors.Lavender,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedBorderColor = MaterialTheme.colorScheme.tertiary,
                 unfocusedBorderColor = CastmosColors.FieldBorder,
-                focusedPlaceholderColor = CastmosColors.TextSecondary,
-                unfocusedPlaceholderColor = CastmosColors.TextSecondary,
-                focusedLeadingIconColor = CastmosColors.Lavender,
-                unfocusedLeadingIconColor = CastmosColors.Lavender,
-                focusedTrailingIconColor = CastmosColors.Lavender,
-                unfocusedTrailingIconColor = CastmosColors.Lavender,
-                cursorColor = CastmosColors.Primary,
+                focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                focusedLeadingIconColor = MaterialTheme.colorScheme.tertiary,
+                unfocusedLeadingIconColor = MaterialTheme.colorScheme.tertiary,
+                focusedTrailingIconColor = MaterialTheme.colorScheme.tertiary,
+                unfocusedTrailingIconColor = MaterialTheme.colorScheme.tertiary,
+                cursorColor = MaterialTheme.colorScheme.primary,
             ),
             modifier = Modifier
                 .padding(horizontal = 16.dp)
@@ -124,7 +126,7 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
         Text(
             "Search in",
             style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-            color = CastmosColors.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, top = 10.dp),
         )
         ScopeChips(
@@ -144,16 +146,16 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
                         .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Recent searches", style = CastmosType.Subtitle, color = CastmosColors.TextPrimary, modifier = Modifier.weight(1f))
+                    Text("Recent searches", style = CastmosType.Subtitle, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                     if (search.recentSearches.isNotEmpty()) {
-                        TextAction("Clear", onClick = search::clearRecent, color = CastmosColors.Lavender)
+                        TextAction("Clear", onClick = search::clearRecent, color = MaterialTheme.colorScheme.tertiary)
                     }
                 }
                 if (search.recentSearches.isEmpty()) {
                     Text(
                         "No recent searches",
                         style = CastmosType.Body,
-                        color = CastmosColors.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 16.dp, top = 12.dp),
                     )
                 }
@@ -167,18 +169,18 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
                                     .clickable(role = Role.Button, onClickLabel = "Search $recent again") { submit(recent, search.scope) },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(CastmosIcons.Clock, null, tint = CastmosColors.TextSecondary, modifier = Modifier.padding(start = 3.dp).size(18.dp))
+                                Icon(CastmosIcons.Clock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 3.dp).size(18.dp))
                                 Text(
                                     recent,
                                     style = CastmosType.Title,
-                                    color = CastmosColors.TextPrimary,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(start = 12.dp).weight(1f),
                                 )
-                                Icon(CastmosIcons.ArrowRight, null, tint = CastmosColors.TextSecondary, modifier = Modifier.padding(end = 8.dp).size(14.dp))
+                                Icon(CastmosIcons.ArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp).size(14.dp))
                             }
-                            TextAction("Remove", onClick = { search.removeRecent(recent) }, color = CastmosColors.TextSecondary)
+                            TextAction("Remove", onClick = { search.removeRecent(recent) }, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Divider(color = CastmosColors.SurfaceBorder)
+                        Divider(color = MaterialTheme.colorScheme.outline)
                     }
                 }
             } else {
@@ -199,7 +201,7 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
 /** Résultats d'une recherche, filtrables par type. */
 @Composable
 fun SearchResultsOverlay(vm: CastmosViewModel, query: String, scope: SearchScope) {
-    OverlayPanel(title = "Search results", border = Color(0xFF473759)) {
+    OverlayPanel(title = "Search results", border = CastmosColors.BorderMuted) {
         OverlayHeader("Search results", onBack = vm::popOverlay)
 
         Row(
@@ -208,18 +210,18 @@ fun SearchResultsOverlay(vm: CastmosViewModel, query: String, scope: SearchScope
                 .padding(top = 12.dp)
                 .fillMaxWidth()
                 .heightIn(min = 50.dp)
-                .cardSurface(CastmosColors.Surface, Color(0xFF473759), RoundedCornerShape(16.dp))
+                .cardSurface(MaterialTheme.colorScheme.surface, CastmosColors.BorderMuted, RoundedCornerShape(16.dp))
                 .padding(start = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(CastmosIcons.Magnifier, null, tint = CastmosColors.Lavender, modifier = Modifier.size(16.dp))
+            Icon(CastmosIcons.Magnifier, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
             Text(
                 query,
                 style = CastmosType.Title,
-                color = CastmosColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 12.dp).weight(1f),
             )
-            TextAction("Clear", onClick = vm::popOverlay, color = CastmosColors.Lavender)
+            TextAction("Clear", onClick = vm::popOverlay, color = MaterialTheme.colorScheme.tertiary)
         }
 
         ScopeChips(
@@ -249,14 +251,14 @@ private fun SearchResultsList(
         Text(
             "${results.size} ${if (results.size == 1) scope.unit else scope.unitPlural}",
             style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold),
-            color = CastmosColors.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, bottom = 6.dp),
         )
         if (results.isEmpty()) {
             Text(
                 "No ${scope.unitPlural} match “$query”. Try another filter or keyword.",
                 style = CastmosType.Body,
-                color = CastmosColors.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
@@ -281,7 +283,7 @@ private fun SearchResultsList(
                         onClickLabel = "Play",
                         leading = { ShowCover(Catalog.show(result.episode.showId), size = 40.dp, cornerRadius = 8.dp) },
                         trailingIcon = CastmosIcons.PlaySmall,
-                        trailingTint = CastmosColors.Primary,
+                        trailingTint = MaterialTheme.colorScheme.primary,
                     )
                     is SearchResult.ChannelResult -> PanelRow(
                         title = result.title,
@@ -318,13 +320,12 @@ private fun ScopeChips(selected: SearchScope?, onSelected: (SearchScope) -> Unit
 
 @Composable
 private fun TextAction(text: String, onClick: () -> Unit, color: Color) {
-    Text(
-        text,
-        style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-        color = color,
-        modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 14.dp),
-    )
+    TextButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = color),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
+    ) {
+        Text(text, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold))
+    }
 }

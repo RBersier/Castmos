@@ -1,6 +1,7 @@
 package com.example.castmos.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -51,7 +52,7 @@ fun ProfileScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
         Text(
             "Profile",
             style = CastmosType.Display,
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .padding(top = 8.dp)
                 .semantics { heading() },
@@ -85,7 +86,7 @@ fun ProfileScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
         ListeningActivityCard(period = vm.listeningPeriod, onPeriodSelected = vm::selectPeriod)
 
         Spacer(Modifier.height(14.dp))
-        Text("Lifetime totals", style = CastmosType.Title, color = CastmosColors.TextPrimary, modifier = Modifier.semantics { heading() })
+        Text("Lifetime totals", style = CastmosType.Title, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MetricTile("14", "Shows completed", Modifier.weight(1f).fillMaxHeight())
@@ -101,7 +102,7 @@ private fun IdentityCard(vm: CastmosViewModel) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorderSoft, RoundedCornerShape(20.dp))
+            .cardSurface(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -111,7 +112,7 @@ private fun IdentityCard(vm: CastmosViewModel) {
             Text(
                 vm.identity.name,
                 style = CastmosType.Heading,
-                color = CastmosColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -119,7 +120,7 @@ private fun IdentityCard(vm: CastmosViewModel) {
                 Text(
                     vm.identity.handle,
                     style = CastmosType.BodySmall,
-                    color = CastmosColors.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -128,8 +129,8 @@ private fun IdentityCard(vm: CastmosViewModel) {
                     text = "Edit profile",
                     onClick = { vm.openOverlay(Overlay.EditProfile) },
                     background = Color.Transparent,
-                    border = Color(0xFF634E81),
-                    textColor = CastmosColors.Lavender,
+                    border = CastmosColors.AccentBorder,
+                    textColor = MaterialTheme.colorScheme.tertiary,
                 )
             }
         }

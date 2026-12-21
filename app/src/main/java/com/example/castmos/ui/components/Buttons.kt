@@ -1,6 +1,7 @@
 package com.example.castmos.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,7 +20,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,7 +43,8 @@ import com.example.castmos.ui.theme.CastmosColors
 import com.example.castmos.ui.theme.CastmosType
 
 /**
- * Bouton rond de 48 dp (zone tactile) contenant une pastille de [circleSize].
+ * Bouton icône rond : `OutlinedIconButton` Material 3, de [circleSize] de diamètre,
+ * centré dans une zone tactile de 48 dp (la place qu'il occupe dans la mise en page).
  * Sert pour la navigation (retour, fermer), les commandes du lecteur et le « like ».
  */
 @Composable
@@ -51,28 +55,29 @@ fun RoundIconButton(
     modifier: Modifier = Modifier,
     circleSize: Dp = 40.dp,
     iconSize: Dp = 14.dp,
-    background: Color = CastmosColors.Surface,
+    background: Color = MaterialTheme.colorScheme.surface,
     border: Color? = CastmosColors.OverlayBorder,
-    tint: Color = CastmosColors.TextPrimary,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
     enabled: Boolean = true,
+    stateDescription: String? = null,
 ) {
-    Box(
-        modifier = modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { if (contentDescription != null) this.contentDescription = contentDescription },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
+    Box(modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        OutlinedIconButton(
+            onClick = onClick,
+            enabled = enabled,
             modifier = Modifier
                 .size(circleSize)
-                .clip(CircleShape)
-                .background(background)
-                .let { if (border != null) it.border(1.dp, border, CircleShape) else it },
-            contentAlignment = Alignment.Center,
+                .semantics { if (stateDescription != null) this.stateDescription = stateDescription },
+            shape = CircleShape,
+            colors = IconButtonDefaults.outlinedIconButtonColors(
+                containerColor = background,
+                contentColor = tint,
+                disabledContainerColor = background,
+                disabledContentColor = tint,
+            ),
+            border = border?.let { BorderStroke(1.dp, it) },
         ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
+            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize))
         }
     }
 }
@@ -110,12 +115,13 @@ fun TransportButton(
     icon = icon,
     contentDescription = contentDescription,
     onClick = onClick,
-    modifier = modifier.semantics { if (active) stateDescription = "On" },
+    modifier = modifier,
+    stateDescription = if (active) "On" else null,
     circleSize = 42.dp,
     iconSize = iconSize,
-    background = if (active) CastmosColors.ActiveSurface else CastmosColors.RaisedSurface,
+    background = if (active) CastmosColors.ActiveSurface else MaterialTheme.colorScheme.surfaceVariant,
     border = if (active) CastmosColors.ActiveBorder else CastmosColors.RaisedBorder,
-    tint = if (active) CastmosColors.Primary else CastmosColors.TextPrimary,
+    tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
 )
 
 /** Cœur « aimer » : contour violet, ou cœur plein jaune quand l'élément est aimé. */
@@ -129,12 +135,13 @@ fun LikeButton(
     icon = if (liked) CastmosIcons.HeartFilled else CastmosIcons.Heart,
     contentDescription = contentDescription,
     onClick = onClick,
-    modifier = modifier.semantics { stateDescription = if (liked) "Liked" else "Not liked" },
+    modifier = modifier,
+    stateDescription = if (liked) "Liked" else "Not liked",
     circleSize = 42.dp,
     iconSize = 17.dp,
-    background = if (liked) CastmosColors.ActiveSurface else CastmosColors.RaisedSurface,
+    background = if (liked) CastmosColors.ActiveSurface else MaterialTheme.colorScheme.surfaceVariant,
     border = if (liked) CastmosColors.ActiveBorder else CastmosColors.LikeBorder,
-    tint = if (liked) CastmosColors.Primary else CastmosColors.Lavender,
+    tint = if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
 )
 
 enum class PlayButtonStyle { Primary, Secondary }
@@ -156,9 +163,9 @@ fun PlayButton(
         modifier = modifier,
         circleSize = if (primary) 44.dp else 38.dp,
         iconSize = if (playing) 14.dp else 15.dp,
-        background = if (primary) CastmosColors.Primary else CastmosColors.ButtonSecondary,
+        background = if (primary) MaterialTheme.colorScheme.primary else CastmosColors.ButtonSecondary,
         border = null,
-        tint = if (primary) CastmosColors.Canvas else CastmosColors.Lavender,
+        tint = if (primary) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.tertiary,
     )
 }
 
@@ -179,10 +186,10 @@ fun PrimaryButton(
         modifier = modifier.heightIn(min = height),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = CastmosColors.Primary,
-            contentColor = CastmosColors.OnPrimary,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             disabledContainerColor = CastmosColors.ButtonSecondary,
-            disabledContentColor = CastmosColors.TextSecondary,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
@@ -209,9 +216,9 @@ fun OutlineButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    background: Color = CastmosColors.RaisedSurface,
+    background: Color = MaterialTheme.colorScheme.surfaceVariant,
     border: Color = CastmosColors.RaisedBorder,
-    textColor: Color = CastmosColors.TextPrimary,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
     centered: Boolean = icon == null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -240,7 +247,7 @@ fun OutlineButton(
     }
 }
 
-/** Action à deux états (« Like episode » / « Liked episode »). */
+/** Action à deux états (« Like episode » / « Liked episode ») : `OutlinedButton` Material 3. */
 @Composable
 fun ToggleActionButton(
     label: String,
@@ -249,24 +256,22 @@ fun ToggleActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(12.dp)
-    Box(
+    OutlinedButton(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .cardSurface(
-                background = if (selected) Color(0xFF3B3020) else CastmosColors.Surface,
-                border = if (selected) Color(0xFF806524) else CastmosColors.OverlayBorder,
-                shape = shape,
-            )
-            .clickable(role = Role.Switch, onClick = onClick)
             .semantics { stateDescription = if (selected) "On" else "Off" },
-        contentAlignment = Alignment.Center,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, if (selected) CastmosColors.ActiveBorder else CastmosColors.OverlayBorder),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (selected) CastmosColors.ActiveSurface else MaterialTheme.colorScheme.surface,
+            contentColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+        ),
     ) {
         Text(
             if (selected) selectedLabel else label,
             style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold),
-            color = if (selected) CastmosColors.Primary else CastmosColors.Lavender,
         )
     }
 }
@@ -286,15 +291,15 @@ fun FilterChip(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         colors = FilterChipDefaults.filterChipColors(
-            containerColor = CastmosColors.Surface,
-            labelColor = CastmosColors.TextPrimary,
+            containerColor = MaterialTheme.colorScheme.surface,
+            labelColor = MaterialTheme.colorScheme.onSurface,
             selectedContainerColor = CastmosColors.ChipSelected,
-            selectedLabelColor = CastmosColors.Primary,
+            selectedLabelColor = MaterialTheme.colorScheme.primary,
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,
             selected = selected,
-            borderColor = Color(0xFF473759),
+            borderColor = CastmosColors.BorderMuted,
             selectedBorderColor = CastmosColors.ChipSelectedBorder,
         ),
     )

@@ -1,6 +1,7 @@
 package com.example.castmos.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -76,7 +77,7 @@ fun OverlayHeader(
         Text(
             title,
             style = CastmosType.Heading,
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier

@@ -1,6 +1,11 @@
 package com.example.castmos.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -60,7 +65,7 @@ fun ListeningActivityCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorderSoft, RoundedCornerShape(20.dp))
+            .cardSurface(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
     ) {
         PeriodSelector(period, onPeriodSelected)
@@ -68,13 +73,13 @@ fun ListeningActivityCard(
         Row(verticalAlignment = Alignment.Bottom) {
             // Libellé et total lus ensemble par TalkBack.
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                Text("Listening time", style = CastmosType.Label.copy(fontWeight = FontWeight.Medium), color = CastmosColors.TextSecondary)
-                Text(stats.total, style = CastmosType.TitleLarge, color = CastmosColors.Primary)
+                Text("Listening time", style = CastmosType.Label.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stats.total, style = CastmosType.TitleLarge, color = MaterialTheme.colorScheme.primary)
             }
             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(bottom = 6.dp).semantics(mergeDescendants = true) {}) {
-                Text(stats.periodName, style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextPrimary)
+                Text(stats.periodName, style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(3.dp))
-                Text(stats.dates, style = CastmosType.Caption, color = CastmosColors.TextSecondary)
+                Text(stats.dates, style = CastmosType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -84,32 +89,36 @@ fun ListeningActivityCard(
 
 @Composable
 private fun PeriodSelector(selected: ListeningPeriod, onSelected: (ListeningPeriod) -> Unit) {
-    Row(
+    // `SingleChoiceSegmentedButtonRow` Material 3, sans contour ni coche : pastilles jaunes sur fond sombre.
+    SingleChoiceSegmentedButtonRow(
         Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(16.dp))
-            .background(CastmosColors.Canvas)
-            .selectableGroup(),
+            .background(MaterialTheme.colorScheme.background),
+        space = 0.dp,
     ) {
         ListeningPeriod.entries.forEach { period ->
             val isSelected = period == selected
-            val background by animateColorAsState(if (isSelected) CastmosColors.Primary else Color.Transparent, label = "periodBackground")
-            Box(
+            SegmentedButton(
+                selected = isSelected,
+                onClick = { onSelected(period) },
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .heightIn(min = 48.dp)
-                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelected(period) })
-                    .padding(horizontal = 2.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(background),
-                contentAlignment = Alignment.Center,
+                    .padding(horizontal = 2.dp)
+                    .heightIn(min = 40.dp),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = MaterialTheme.colorScheme.primary,
+                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                    inactiveContainerColor = Color.Transparent,
+                    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+                border = BorderStroke(0.dp, Color.Transparent),
+                icon = {},
             ) {
                 Text(
                     period.tabLabel,
                     style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold),
-                    color = if (isSelected) CastmosColors.OnPrimary else CastmosColors.TextSecondary,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                     // Lu en entier par TalkBack (« Last 7 days » plutôt que « Week »).
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = ListeningStatsData.forPeriod(period).periodName
@@ -141,7 +150,7 @@ private fun BarChart(stats: ListeningStats) {
     val description = stats.bars.joinToString(", ") { "${it.label}: ${formatMinutes(it.minutes)}" }
     var selected by remember(stats) { mutableStateOf<Int?>(null) }
     val textMeasurer = rememberTextMeasurer()
-    val tooltipStyle = CastmosType.Label.copy(fontWeight = FontWeight.Bold, color = CastmosColors.Canvas)
+    val tooltipStyle = CastmosType.Label.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.background)
 
     Column(Modifier.clearAndSetSemantics { contentDescription = "Listening time chart. $description" }) {
         Row(Modifier.height(96.dp + TooltipSpace)) {
@@ -151,7 +160,7 @@ private fun BarChart(stats: ListeningStats) {
                     Text(
                         tick,
                         style = CastmosType.Caption,
-                        color = CastmosColors.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         modifier = Modifier.padding(top = TooltipSpace + (index * 40).dp),
                     )
@@ -222,7 +231,7 @@ private fun BarChart(stats: ListeningStats) {
                 Text(
                     bar.label,
                     style = CastmosType.Caption.copy(fontWeight = if (index == selected) FontWeight.Bold else FontWeight.Normal),
-                    color = if (index == selected) CastmosColors.ChartBarCurrent else CastmosColors.TextSecondary,
+                    color = if (index == selected) CastmosColors.ChartBarCurrent else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     modifier = Modifier.weight(1f),
@@ -232,7 +241,7 @@ private fun BarChart(stats: ListeningStats) {
         Text(
             "Tap a bar to see its exact value.",
             style = CastmosType.Caption,
-            color = CastmosColors.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp),
         )
     }

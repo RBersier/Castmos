@@ -1,7 +1,18 @@
 package com.example.castmos.ui
 
+import com.example.castmos.ui.components.SideNavigation
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.platform.LocalConfiguration
+import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -52,15 +63,26 @@ fun CastmosApp(vm: CastmosViewModel) {
         }
     }
 
+    // Paysage : la navigation passe dans une NavigationRail à gauche, pour garder de la hauteur au contenu.
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     Box(Modifier.fillMaxSize()) {
+    Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        if (landscape) SideNavigation(currentTab = vm.currentTab, onTabSelected = vm::selectTab)
         Scaffold(
-            containerColor = CastmosColors.Canvas,
+            modifier = Modifier.weight(1f),
+            containerColor = MaterialTheme.colorScheme.background,
+            contentWindowInsets = if (landscape) {
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
+            } else {
+                ScaffoldDefaults.contentWindowInsets
+            },
             snackbarHost = {
                 SnackbarHost(snackbarHostState) { data ->
                     Snackbar(
                         snackbarData = data,
-                        containerColor = CastmosColors.RaisedSurface,
-                        contentColor = CastmosColors.TextPrimary,
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.border(1.dp, CastmosColors.RaisedBorder, RoundedCornerShape(16.dp)),
                     )
@@ -72,6 +94,7 @@ fun CastmosApp(vm: CastmosViewModel) {
                     currentTab = vm.currentTab,
                     onTabSelected = vm::selectTab,
                     onOpenNowPlaying = { vm.openOverlay(Overlay.NowPlaying) },
+                    showNavigation = !landscape,
                 )
             },
         ) { innerPadding ->
@@ -83,7 +106,8 @@ fun CastmosApp(vm: CastmosViewModel) {
                 ScreenContent(vm, screen, innerPadding)
             }
         }
-        OverlayHost(vm)
+    }
+    OverlayHost(vm)
     }
 }
 

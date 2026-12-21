@@ -1,6 +1,7 @@
 package com.example.castmos.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -69,7 +70,7 @@ fun LikedEpisodesScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
                 Text(
                     episodes.size.toString(),
                     style = CastmosType.Body.copy(fontWeight = FontWeight.Bold),
-                    color = CastmosColors.Primary,
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     buildString {
@@ -77,7 +78,7 @@ fun LikedEpisodesScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
                         if (groups.isNotEmpty()) append(" · ${groups.size} ${if (groups.size == 1) "show" else "shows"}")
                     },
                     style = CastmosType.Body,
-                    color = CastmosColors.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -120,8 +121,8 @@ fun GroupHeader(title: String, count: String, modifier: Modifier = Modifier) {
             .semantics(mergeDescendants = true) { heading() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = CastmosType.Subtitle, color = CastmosColors.TextPrimary, modifier = Modifier.weight(1f))
-        Text(count, style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextSecondary)
+        Text(title, style = CastmosType.Subtitle, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Text(count, style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -131,11 +132,11 @@ fun EmptyLibraryCard(title: String, hint: String, modifier: Modifier = Modifier)
     Column(
         modifier
             .fillMaxWidth()
-            .cardSurface(Color(0xFF181224), Color(0xFF433354), RoundedCornerShape(16.dp))
+            .cardSurface(CastmosColors.OverlaySurface, CastmosColors.OverlayBorder, RoundedCornerShape(16.dp))
             .padding(16.dp),
     ) {
-        Text(title, style = CastmosType.Subtitle, color = CastmosColors.TextPrimary)
+        Text(title, style = CastmosType.Subtitle, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(12.dp))
-        Text(hint, style = CastmosType.BodySmall, color = CastmosColors.TextSecondary)
+        Text(hint, style = CastmosType.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -1,8 +1,9 @@
-# Corrections : blocs A (cahier des charges), B (retours utilisateurs) et C (accessibilité)
+# Corrections : blocs A (cahier des charges), B (retours utilisateurs), C (accessibilité) et D (vérification finale)
 
 Branche : `feature/KT_corrections`
-Référence : [CastmosAudit_Synthese.md](CastmosAudit_Synthese.md), sections « A. Points qui bloquent le cahier des charges », « B. Corrections métier » et « C. Corrections techniques d'accessibilité ».
-Captures « avant » : [screenshots_initiaux/](screenshots_initiaux/).
+Référence : [synthese_audits.md](../version_initiale/synthese_audits.md), sections « A. Points qui bloquent le cahier des charges », « B. Corrections métier » et « C. Corrections techniques d'accessibilité ».
+Captures « avant » : [screenshots_initiaux/](../version_initiale/screenshots_initiaux/).
+Captures « après » : [screenshots_corriges/](screenshots_corriges/).
 
 # Bloc A : cahier des charges
 
@@ -167,6 +168,76 @@ Fichiers : `ui/screens/LikedEpisodesScreen.kt`, `ui/screens/LikedShowsScreen.kt`
 
 Les boutons, puces et onglets migrés vers Material 3 (bloc A) avaient déjà leur rôle. Le voile cliquable qui ferme les panneaux n'en a pas besoin : il a déjà un libellé « Close ».
 
+# Bloc D : vérification finale (cahier des charges)
+
+Une relecture du cahier des charges (`docs/consignes/GUI2-Projet-Cahier-des-charges.pdf`) et de la grille d'évaluation a montré trois points faibles sur la cohérence graphique, les composants Material 3 et l'adaptation à deux formats d'écran. Ces corrections ne changent pas le rendu, sauf la navigation en paysage.
+
+## D1. Regroupement des couleurs codées en dur
+
+**Problème.** Environ 66 couleurs étaient écrites en dur (`Color(0xFF…)`) dans les écrans et les composants, souvent en doublon à peu de chose près (`#433354`, `#433459`, `#423451` pour un même contour).
+
+**Correction.** Toutes les couleurs passent par la palette `CastmosColors` (`ui/theme/Color.kt`) :
+
+- 14 nouvelles teintes nommées (`BorderMuted`, `SubtleBorder`, `AccentBorder`, `HighlightSurface`, `FeaturedGradientTop`, `SeekTrack`…), plus 3 teintes de décor (`DecorArc`, `DecorStar`, `DecorDot`) ;
+- les quasi-doublons (écart de 1 à 6 points par canal, invisible à l'œil) sont fusionnés avec la teinte existante la plus proche, par exemple `#433354` avec `OverlayBorder`.
+
+Seules les couleurs de l'illustration de l'avatar restent dans `ui/components/ProfileAvatar.kt` : ce sont celles du dessin, pas de l'interface.
+
+## D2. Couleurs lues via le thème Material 3
+
+**Problème.** Le thème Material 3 était défini, mais les écrans lisaient directement `CastmosColors` et jamais `MaterialTheme.colorScheme`.
+
+**Correction.** Le `darkColorScheme` (`ui/theme/Theme.kt`) associe les couleurs Castmos aux rôles Material 3, et les écrans lisent ces rôles via `MaterialTheme.colorScheme` (226 endroits) :
+
+| Rôle Material 3 | Couleur Castmos |
+|---|---|
+| `primary` / `onPrimary` | Jaune `Primary` / `OnPrimary` |
+| `tertiary` | Lavande `Lavender` |
+| `background` | `Canvas` |
+| `surface` / `surfaceVariant` | `Surface` / `RaisedSurface` |
+| `onSurface` / `onSurfaceVariant` | `TextPrimary` / `TextSecondary` |
+| `outline` / `outlineVariant` | `SurfaceBorder` / `SurfaceBorderSoft` |
+| `error`, `scrim` | `Error`, `Scrim` |
+
+Les teintes sans rôle Material 3 (graphique, états « actif », décor, contours secondaires) restent dans `CastmosColors`, comme palette étendue.
+
+## D3. Navigation latérale en paysage
+
+**Problème.** En paysage, le mini-lecteur et la barre de navigation occupaient près de la moitié de la hauteur de l'écran.
+
+**Correction.** En paysage, une `NavigationRail` Material 3 (`SideNavigation`, `ui/components/BottomDock.kt`) remplace la barre du bas, avec les mêmes onglets, couleurs et indicateur. Seul le mini-lecteur reste en bas. Le contenu gagne environ 100 dp de hauteur. Le choix se fait dans `ui/CastmosApp.kt` selon l'orientation ; le portrait ne change pas.
+
+## D4. Composants maison remplacés par Material 3
+
+**Problème.** Après le bloc A, plusieurs composants interactifs restaient faits à la main (`Box` + `clickable`, `cardSurface`).
+
+**Correction.** Comme pour le bloc A, les signatures des composants Castmos sont conservées. Seule leur implémentation change, et les couleurs de la charte passent par `colors =`.
+
+| Composant Castmos | Composant Material 3 | Fichier |
+|---|---|---|
+| `RoundIconButton` et ses dérivés (`CloseButton`, `BackButton`, `TransportButton`, `LikeButton`, `PlayButton`) | `OutlinedIconButton` | `ui/components/Buttons.kt` |
+| Gros bouton lecture/pause de Now playing | `FilledIconButton` | `ui/overlays/NowPlayingOverlay.kt` |
+| Barre de lecture (`SeekBar`) | `Slider`, dessiné en fine ligne sans poignée | `ui/overlays/NowPlayingOverlay.kt` |
+| `ProgressLine` (barres de progression) | `LinearProgressIndicator` | `ui/components/Common.kt` |
+| `PeriodSelector` (All / Year / Month / Week / Day) | `SingleChoiceSegmentedButtonRow` + `SegmentedButton`, sans coche ni contour | `ui/components/ListeningChart.kt` |
+| Cartes (épisodes, podcasts, catégories, bibliothèque, compteurs, `PanelRow`, mini-lecteur) | `Card`, via le nouveau composant réutilisable `CastmosCard` | `ui/components/Common.kt`, `EpisodeCards.kt`, `PodcastCards.kt`, `BottomDock.kt` |
+| Faux champ de recherche de l'écran Search | `Surface` cliquable | `ui/screens/SearchScreen.kt` |
+| Options d'identité (Edit profile) et destinations de partage | `Surface` sélectionnable (rôle « bouton radio ») | `ui/overlays/ProfileOverlays.kt`, `PlaybackOverlays.kt` |
+| « See more », « Remove », « Clear » | `TextButton` | `ui/components/Common.kt`, `EpisodeCards.kt`, `ui/overlays/SearchOverlays.kt` |
+| `ToggleActionButton` (« Like episode » / « Liked episode ») | `OutlinedButton` | `ui/components/Buttons.kt` |
+| `NewBadge` | `Badge` | `ui/components/Common.kt` |
+| `Divider` | `HorizontalDivider` | `ui/components/Common.kt` |
+
+`CastmosCard` garde l'annonce TalkBack de l'action (« Open … ») via un libellé `onClickLabel`, comme avant.
+
+**Restent faits maison, volontairement :**
+
+- **Zones « ouvrir les détails » dans les cartes d'épisode et le mini-lecteur.** C'est une sous-zone de la carte, à côté du bouton lecture. En faire une carte cliquable entière mettrait deux actions au même endroit.
+- **Panneaux superposés (`OverlayPanel`) et voile assombri.** Les passer en `ModalBottomSheet` changerait l'animation et la mise en page validées dans Figma.
+- **Lignes « Recent searches ».** `ListItem` imposerait d'autres marges, donc le rendu changerait.
+
+**Effet visible.** Aucun, sauf les barres de progression, rentrées d'environ 2 dp à chaque bout à cause de leur extrémité arrondie.
+
 ## Vérification
 
 ### Bloc A
@@ -195,6 +266,16 @@ Les boutons, puces et onglets migrés vers Material 3 (bloc A) avaient déjà le
   - une tuile « Lifetime totals » est lue en une seule fois ;
   - une carte Feed est annoncée comme un bouton.
 
+### Bloc D
+
+- `./gradlew :app:testDebugUnitTest :app:installDebug` : compilation et tests unitaires OK.
+- `grep "Color(0x"` hors de `ui/theme/` : seul `ProfileAvatar.kt` reste.
+- Contrôle sur l'émulateur (1080 × 2400), comparé aux captures précédentes :
+  - portrait : Home, Profile (sélecteur de période, graphique, Library, Lifetime totals), Now playing et panneau de recherche identiques ;
+  - paysage : navigation latérale sur Profile et Search, contenu plus haut, état conservé à la rotation ;
+  - aucun plantage dans le journal (`adb logcat -b crash`).
+- Pas encore vérifié avec TalkBack : libellés des cartes (`CastmosCard`) et annonce « Search » du faux champ.
+
 ## Captures « après »
 
 À prendre aux mêmes endroits que `screenshots_initiaux/`, en particulier :
@@ -206,3 +287,4 @@ Les boutons, puces et onglets migrés vers Material 3 (bloc A) avaient déjà le
 - `Search` : recherche en temps réel pendant la saisie
 - `Profile` : Library, onglets de période et barre sélectionnée
 - `Profile_LikedEpisodes`, `Profile_LikedShows` : regroupements
+- Bloc D : Profile et Search en paysage (navigation latérale), Now playing (boutons et barre de lecture Material 3)

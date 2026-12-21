@@ -1,6 +1,7 @@
 package com.example.castmos.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,8 +46,8 @@ fun LikedShowsScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
                     .fillMaxWidth()
                     .padding(top = 18.dp, bottom = 12.dp),
             ) {
-                Text(shows.size.toString(), style = CastmosType.Body.copy(fontWeight = FontWeight.Bold), color = CastmosColors.Primary)
-                Text(if (shows.size == 1) " show saved" else " shows saved", style = CastmosType.Body, color = CastmosColors.TextSecondary)
+                Text(shows.size.toString(), style = CastmosType.Body.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                Text(if (shows.size == 1) " show saved" else " shows saved", style = CastmosType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (shows.isEmpty()) {

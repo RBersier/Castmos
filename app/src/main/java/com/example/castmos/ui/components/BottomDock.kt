@@ -1,6 +1,16 @@
 package com.example.castmos.ui.components
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRail
 import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +47,11 @@ import com.example.castmos.ui.icons.CastmosIcons
 import com.example.castmos.ui.theme.CastmosColors
 import com.example.castmos.ui.theme.CastmosType
 
-/** Bas d'écran fixe : mini-lecteur au-dessus de la barre de navigation. */
+/**
+ * Bas d'écran fixe : mini-lecteur au-dessus de la barre de navigation.
+ * Avec [showNavigation] à false (paysage, navigation dans une [SideNavigation]),
+ * seul le mini-lecteur reste, au-dessus de la barre système.
+ */
 @Composable
 fun BottomDock(
     player: PlayerState,
@@ -45,6 +59,7 @@ fun BottomDock(
     onTabSelected: (Tab) -> Unit,
     onOpenNowPlaying: () -> Unit,
     modifier: Modifier = Modifier,
+    showNavigation: Boolean = true,
 ) {
     Column(
         modifier = modifier
@@ -62,13 +77,17 @@ fun BottomDock(
             onOpen = onOpenNowPlaying,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp),
         )
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(CastmosColors.NavDivider),
-        )
-        BottomNavigation(currentTab = currentTab, onTabSelected = onTabSelected)
+        if (showNavigation) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(CastmosColors.NavDivider),
+            )
+            BottomNavigation(currentTab = currentTab, onTabSelected = onTabSelected)
+        } else {
+            Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)).padding(bottom = 6.dp))
+        }
     }
 }
 
@@ -80,12 +99,8 @@ fun MiniPlayer(
 ) {
     val episode = player.currentEpisode
     val show = player.currentShow
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .cardSurface(CastmosColors.MiniPlayer, CastmosColors.MiniPlayerBorder, RoundedCornerShape(16.dp)),
-    ) {
+    CastmosCard(modifier.fillMaxWidth(), RoundedCornerShape(16.dp), CastmosColors.MiniPlayer, CastmosColors.MiniPlayerBorder) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp, end = 2.dp, top = 2.dp, bottom = 4.dp)) {
             Row(
                 modifier = Modifier
@@ -101,14 +116,14 @@ fun MiniPlayer(
                     Text(
                         episode.title,
                         style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = CastmosColors.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         show.title,
                         style = CastmosType.Label,
-                        color = CastmosColors.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -139,6 +154,7 @@ fun MiniPlayer(
                 .padding(start = 8.dp, end = 8.dp, bottom = 2.dp)
                 .fillMaxWidth(),
         )
+    }
     }
 }
 
@@ -175,11 +191,62 @@ private fun RowScope.NavItem(
             Text(label, style = CastmosType.Label.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold))
         },
         colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = CastmosColors.Primary,
-            selectedTextColor = CastmosColors.Primary,
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
             indicatorColor = CastmosColors.NavIndicator,
-            unselectedIconColor = CastmosColors.TextSecondary,
-            unselectedTextColor = CastmosColors.TextSecondary,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    )
+}
+
+/** Navigation latérale en paysage : `NavigationRail` Material 3, mêmes onglets et couleurs. */
+@Composable
+fun SideNavigation(
+    currentTab: Tab,
+    onTabSelected: (Tab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier) {
+        NavigationRail(
+            containerColor = CastmosColors.NavBar,
+            modifier = Modifier.fillMaxHeight(),
+        ) {
+            Spacer(Modifier.weight(1f))
+            RailItem("Home", CastmosIcons.Home, currentTab == Tab.Home) { onTabSelected(Tab.Home) }
+            RailItem("Search", CastmosIcons.Search, currentTab == Tab.Search) { onTabSelected(Tab.Search) }
+            RailItem("Profile", CastmosIcons.Profile, currentTab == Tab.Profile) { onTabSelected(Tab.Profile) }
+            Spacer(Modifier.weight(1f))
+        }
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .width(1.dp)
+                .background(CastmosColors.NavDivider),
+        )
+    }
+}
+
+@Composable
+private fun RailItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    NavigationRailItem(
+        selected = selected,
+        onClick = onClick,
+        icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(19.dp)) },
+        label = {
+            Text(label, style = CastmosType.Label.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold))
+        },
+        colors = NavigationRailItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = CastmosColors.NavIndicator,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
     )
 }

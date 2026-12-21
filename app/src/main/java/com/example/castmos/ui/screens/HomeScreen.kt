@@ -1,6 +1,7 @@
 package com.example.castmos.ui.screens
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -183,13 +184,13 @@ private fun BrandHeader() {
                 Modifier
                     .size(32.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF251A37)),
+                    .background(CastmosColors.LogoSurface),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(CastmosIcons.Orbit, contentDescription = null, tint = CastmosColors.Lavender, modifier = Modifier.size(20.dp))
+                Icon(CastmosIcons.Orbit, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(10.dp))
-            Text("Castmos", style = CastmosType.Heading, color = CastmosColors.TextPrimary, modifier = Modifier.semantics { heading() })
+            Text("Castmos", style = CastmosType.Heading, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
         }
         Canvas(
             Modifier
@@ -197,7 +198,7 @@ private fun BrandHeader() {
                 .size(width = 80.dp, height = 32.dp),
         ) {
             drawArc(
-                color = Color(0xFF523A70),
+                color = CastmosColors.DecorArc,
                 startAngle = 180f,
                 sweepAngle = 150f,
                 useCenter = false,
@@ -205,7 +206,7 @@ private fun BrandHeader() {
                 size = Size(size.width * 1.1f, size.height * 1.4f),
                 style = Stroke(1.dp.toPx()),
             )
-            drawCircle(Color(0xFF9A67DD), radius = 1.5.dp.toPx(), center = Offset(size.width - 3.dp.toPx(), size.height * 0.5f))
+            drawCircle(CastmosColors.DecorStar, radius = 1.5.dp.toPx(), center = Offset(size.width - 3.dp.toPx(), size.height * 0.5f))
         }
     }
 }

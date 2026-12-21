@@ -1,6 +1,7 @@
 package com.example.castmos.ui.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -82,7 +83,7 @@ internal fun FullListScaffold(
     ) {
         PageHeader(title = title, onBack = onBack, modifier = Modifier.padding(top = 1.dp))
         Spacer(Modifier.height(12.dp))
-        Text(count, style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextSecondary)
+        Text(count, style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(22.dp))
         content()
         Spacer(Modifier.height(24.dp))

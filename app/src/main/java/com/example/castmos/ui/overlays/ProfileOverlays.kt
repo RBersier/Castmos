@@ -1,6 +1,10 @@
 package com.example.castmos.ui.overlays
 
+import androidx.compose.ui.semantics.role
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,7 +57,7 @@ import com.example.castmos.ui.icons.CastmosIcons
 import com.example.castmos.ui.theme.CastmosColors
 import com.example.castmos.ui.theme.CastmosType
 
-private val ProfileBorder = Color(0xFF3A2D50)
+private val ProfileBorder = CastmosColors.SubtleBorder
 
 /**
  * Modification du profil. Les champs sont modifiables ; les identités de démonstration
@@ -72,12 +76,12 @@ fun EditProfileOverlay(vm: CastmosViewModel) {
     }
     val canSave = nameError == null && handleError == null
 
-    OverlayPanel(title = "Edit profile", background = Color(0xFF161021), border = ProfileBorder) {
+    OverlayPanel(title = "Edit profile", background = CastmosColors.OverlaySurface, border = ProfileBorder) {
         OverlayHeader("Edit profile", modifier = Modifier.padding(top = 4.dp), trailing = { CloseButton(onClick = vm::popOverlay) })
         Text(
             "Choose a sample identity, then save.",
             style = CastmosType.Body,
-            color = CastmosColors.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
         )
         ProfileField("Display name", name, { name = it }, nameError, Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp))
@@ -86,7 +90,7 @@ fun EditProfileOverlay(vm: CastmosViewModel) {
         Text(
             "Sample identities",
             style = CastmosType.Title,
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(start = 24.dp, top = 17.dp, bottom = 9.dp),
         )
         Column(
@@ -117,7 +121,7 @@ fun EditProfileOverlay(vm: CastmosViewModel) {
                 text = "Cancel",
                 onClick = vm::popOverlay,
                 background = Color.Transparent,
-                border = Color(0xFF665187),
+                border = CastmosColors.AccentBorder,
                 textColor = CastmosColors.LavenderSoft,
                 modifier = Modifier.weight(0.47f),
             )
@@ -154,20 +158,20 @@ private fun ProfileField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = CastmosColors.TextPrimary,
-            unfocusedTextColor = CastmosColors.TextPrimary,
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
             focusedContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent,
             errorContainerColor = Color.Transparent,
-            focusedBorderColor = CastmosColors.Lavender,
+            focusedBorderColor = MaterialTheme.colorScheme.tertiary,
             unfocusedBorderColor = CastmosColors.FieldBorder,
-            focusedLabelColor = CastmosColors.Lavender,
-            unfocusedLabelColor = CastmosColors.TextSecondary,
-            cursorColor = CastmosColors.Primary,
-            errorBorderColor = CastmosColors.Error,
-            errorLabelColor = CastmosColors.Error,
-            errorSupportingTextColor = CastmosColors.Error,
-            errorCursorColor = CastmosColors.Error,
+            focusedLabelColor = MaterialTheme.colorScheme.tertiary,
+            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            cursorColor = MaterialTheme.colorScheme.primary,
+            errorBorderColor = MaterialTheme.colorScheme.error,
+            errorLabelColor = MaterialTheme.colorScheme.error,
+            errorSupportingTextColor = MaterialTheme.colorScheme.error,
+            errorCursorColor = MaterialTheme.colorScheme.error,
         ),
         modifier = modifier.fillMaxWidth(),
     )
@@ -175,30 +179,39 @@ private fun ProfileField(
 
 @Composable
 private fun IdentityOption(identity: ProfileIdentity, selected: Boolean, onSelect: () -> Unit) {
+    // `Surface` Material 3 sélectionnable (bouton radio dans le groupe des identités).
+    Surface(
+        selected = selected,
+        onClick = onSelect,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { role = Role.RadioButton },
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, ProfileBorder),
+    ) {
     Row(
         Modifier
-            .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .cardSurface(CastmosColors.Surface, ProfileBorder, RoundedCornerShape(12.dp))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(start = 14.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(identity.name, style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextPrimary)
-            Text(identity.handle, style = CastmosType.Caption, color = CastmosColors.TextSecondary)
+            Text(identity.name, style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
+            Text(identity.handle, style = CastmosType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (selected) {
             Box(
                 Modifier
                     .size(24.dp)
                     .clip(CircleShape)
-                    .background(CastmosColors.Primary),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(CastmosIcons.Check, null, tint = CastmosColors.OnPrimary, modifier = Modifier.size(11.dp))
+                Icon(CastmosIcons.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(11.dp))
             }
         }
+    }
     }
 }
 
@@ -209,7 +222,7 @@ fun LibraryShowOverlay(vm: CastmosViewModel, showId: String) {
     val player = vm.player
     val liked = Catalog.episodesOf(showId).filter { vm.library.isEpisodeLiked(it.id) }
 
-    OverlayPanel(title = show.title, background = CastmosColors.OverlaySurface, border = Color(0xFF433354)) {
+    OverlayPanel(title = show.title, background = CastmosColors.OverlaySurface, border = CastmosColors.OverlayBorder) {
         OverlayHeader(
             show.title,
             onBack = vm::popOverlay,
@@ -226,21 +239,21 @@ fun LibraryShowOverlay(vm: CastmosViewModel, showId: String) {
             Text(
                 show.category,
                 style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-                color = CastmosColors.Lavender,
+                color = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.padding(start = 10.dp),
             )
         }
         Text(
             "Liked episodes",
             style = CastmosType.Subtitle,
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 12.dp),
         )
         if (liked.isEmpty()) {
             Text(
                 "No liked episodes from this show yet.",
                 style = CastmosType.Body,
-                color = CastmosColors.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
             OutlineButton(
@@ -264,7 +277,7 @@ fun LibraryShowOverlay(vm: CastmosViewModel, showId: String) {
                     onClickLabel = "Play",
                     leading = { ShowCover(show, size = 40.dp, cornerRadius = 8.dp) },
                     trailingIcon = CastmosIcons.PlaySmall,
-                    trailingTint = CastmosColors.Primary,
+                    trailingTint = MaterialTheme.colorScheme.primary,
                 )
             }
         }

@@ -1,6 +1,7 @@
 package com.example.castmos.ui.overlays
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -36,7 +37,7 @@ fun OverlayHost(vm: CastmosViewModel) {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(CastmosColors.Scrim)
+                .background(MaterialTheme.colorScheme.scrim)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

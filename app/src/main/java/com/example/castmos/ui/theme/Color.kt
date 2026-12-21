@@ -58,4 +58,22 @@ object CastmosColors {
     val ChartBarCurrent = Color(0xFFCFB6FF)
     val ChartBarEmpty = Color(0xFF5B486E)
     val ChartGrid = Color(0xFF46385A)
+
+    // Teintes complémentaires (anciennes couleurs codées en dur dans les écrans).
+    val BorderMuted = Color(0xFF473759)         // Contours de lignes de résultats, puces, panneaux de détail
+    val SubtleBorder = Color(0xFF3C3154)        // Contours discrets (détails podcast, édition du profil)
+    val AccentBorder = Color(0xFF665187)        // Boutons à contour lavande (Edit profile, Cancel, Done)
+    val AccentBorderMuted = Color(0xFF604875)   // Bouton lecture des lignes aimées, ligne mise en avant
+    val CoverBorder = Color(0xFF534265)         // Pochette neutre
+    val HighlightSurface = Color(0xFF2C203F)    // Fond d'élément mis en avant (ligne en cours, pochette neutre)
+    val ShareSelectedSurface = Color(0xFF2D2512) // Destination de partage sélectionnée
+    val FeaturedGradientTop = Color(0xFF291D3E) // Carte « Continue listening » mise en avant (dégradé)
+    val FeaturedGradientBottom = Color(0xFF1B132B)
+    val SeekTrack = Color(0xFF51405F)           // Rail de la barre de lecture (Now playing)
+    val LogoSurface = Color(0xFF251A37)         // Pastille du logo
+
+    // Décor (arcs orbitaux, étoiles des en-têtes et des cartes)
+    val DecorArc = Color(0xFF553C72)
+    val DecorStar = Color(0xFFA783DE)
+    val DecorDot = Color(0xFF705195)
 }
