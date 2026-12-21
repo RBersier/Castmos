@@ -91,7 +91,7 @@ fun MiniPlayer(
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClickLabel = "Open Now playing", onClick = onOpen)
+                    .clickable(role = Role.Button, onClickLabel = "Open Now playing", onClick = onOpen)
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

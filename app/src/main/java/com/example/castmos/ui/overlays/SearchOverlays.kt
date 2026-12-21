@@ -164,7 +164,7 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
                                 Modifier
                                     .weight(1f)
                                     .heightIn(min = 56.dp)
-                                    .clickable(onClickLabel = "Search $recent again") { submit(recent, search.scope) },
+                                    .clickable(role = Role.Button, onClickLabel = "Search $recent again") { submit(recent, search.scope) },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(CastmosIcons.Clock, null, tint = CastmosColors.TextSecondary, modifier = Modifier.padding(start = 3.dp).size(18.dp))

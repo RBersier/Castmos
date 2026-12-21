@@ -19,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -41,7 +43,7 @@ fun FeedCard(show: Show, onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier
             .heightIn(min = 108.dp)
             .cardSurface(Color(0xFF1B172A), Color(0xFF362E48), shape)
-            .clickable(onClickLabel = "Open ${show.title} details", onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = "Open ${show.title} details", onClick = onClick),
     ) {
         Canvas(Modifier.matchParentSize()) {
             // Traînée orbitale décorative en haut à droite.
@@ -91,7 +93,7 @@ fun TrendingTile(
     Column(
         modifier = modifier
             .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorder, shape)
-            .clickable(onClickLabel = "Open ${show.title}", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = "Open ${show.title}", onClick = onClick)
             .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp),
     ) {
         ShowCover(show, size = coverSize, cornerRadius = 12.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -120,7 +122,7 @@ fun CategoryTile(
         modifier = modifier
             .heightIn(min = height)
             .cardSurface(category.background, category.border, shape)
-            .clickable(onClickLabel = "Open ${category.name}", onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = "Open ${category.name}", onClick = onClick),
     ) {
         Canvas(Modifier.matchParentSize()) {
             val haloWidth = 68.dp.toPx()
@@ -169,7 +171,7 @@ fun LikedShowRow(
             .fillMaxWidth()
             .heightIn(min = 80.dp)
             .cardSurface(CastmosColors.Surface, Color(0xFF433354), shape)
-            .clickable(onClickLabel = "Open liked episodes from ${show.title}", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = "Open liked episodes from ${show.title}", onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -207,7 +209,7 @@ fun LibraryCard(
         modifier = modifier
             .heightIn(min = 76.dp)
             .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorderSoft, shape)
-            .clickable(onClickLabel = "Open $label", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = "Open $label", onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         // Icône et nombre sur la même ligne, libellé dessous.
@@ -236,6 +238,8 @@ fun MetricTile(value: String, label: String, modifier: Modifier = Modifier) {
         modifier = modifier
             .heightIn(min = 64.dp)
             .cardSurface(Color(0xFF151021), CastmosColors.SurfaceBorderSoft, RoundedCornerShape(12.dp))
+            // Chiffre et libellé lus ensemble par TalkBack (« 14, Shows completed »).
+            .semantics(mergeDescendants = true) {}
             .padding(8.dp),
     ) {
         Text(value, style = CastmosType.Heading, color = CastmosColors.TextPrimary)

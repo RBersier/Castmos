@@ -66,11 +66,12 @@ fun ListeningActivityCard(
         PeriodSelector(period, onPeriodSelected)
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
+            // Libellé et total lus ensemble par TalkBack.
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                 Text("Listening time", style = CastmosType.Label.copy(fontWeight = FontWeight.Medium), color = CastmosColors.TextSecondary)
                 Text(stats.total, style = CastmosType.TitleLarge, color = CastmosColors.Primary)
             }
-            Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(bottom = 6.dp)) {
+            Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(bottom = 6.dp).semantics(mergeDescendants = true) {}) {
                 Text(stats.periodName, style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextPrimary)
                 Spacer(Modifier.height(3.dp))
                 Text(stats.dates, style = CastmosType.Caption, color = CastmosColors.TextSecondary)

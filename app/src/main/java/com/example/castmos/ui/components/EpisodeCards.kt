@@ -61,7 +61,7 @@ fun ResumeFeaturedCard(
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 72.dp)
-                .clickable(onClickLabel = "Open episode details", onClick = onOpenDetails)
+                .clickable(role = Role.Button, onClickLabel = "Open episode details", onClick = onOpenDetails)
                 .padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -117,7 +117,7 @@ fun EpisodeCard(
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 72.dp)
-                .clickable(onClickLabel = "Open episode details", onClick = onOpen)
+                .clickable(role = Role.Button, onClickLabel = "Open episode details", onClick = onOpen)
                 .padding(start = if (framed) 12.dp else 0.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -202,7 +202,7 @@ fun LikedEpisodeRow(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .clickable(onClickLabel = "Open episode details", onClick = onOpen)
+                .clickable(role = Role.Button, onClickLabel = "Open episode details", onClick = onOpen)
                 .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -275,7 +275,7 @@ fun PanelRow(
                 border = if (highlighted) Color(0xFF604768) else Color(0xFF473759),
                 shape = shape,
             )
-            .clickable(onClickLabel = onClickLabel, onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
             .padding(horizontal = 11.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -1,7 +1,7 @@
-# Corrections : blocs A (cahier des charges) et B (retours utilisateurs)
+# Corrections : blocs A (cahier des charges), B (retours utilisateurs) et C (accessibilité)
 
 Branche : `feature/KT_corrections`
-Référence : [CastmosAudit_Synthese.md](CastmosAudit_Synthese.md), sections « A. Points qui bloquent le cahier des charges » et « B. Corrections métier ».
+Référence : [CastmosAudit_Synthese.md](CastmosAudit_Synthese.md), sections « A. Points qui bloquent le cahier des charges », « B. Corrections métier » et « C. Corrections techniques d'accessibilité ».
 Captures « avant » : [screenshots_initiaux/](screenshots_initiaux/).
 
 # Bloc A : cahier des charges
@@ -134,6 +134,39 @@ Fichiers : `ui/components/ListeningChart.kt`, `data/Models.kt`, `data/ListeningS
 
 Fichiers : `ui/screens/LikedEpisodesScreen.kt`, `ui/screens/LikedShowsScreen.kt`, `ui/components/EpisodeCards.kt`, `ui/components/PodcastCards.kt`.
 
+# Bloc C : corrections techniques d'accessibilité
+
+| Point de la synthèse | État | Où |
+|---|---|---|
+| Contour du champ de recherche à 1,7:1 (minimum 3:1) | Fait avec le bloc A : `FieldBorder` `#7A6896`, 3,6:1 sur `Surface` | voir « Correction associée » ci-dessus |
+| Onglets de période abrégés | Fait avec le bloc B : TalkBack lit le nom complet (« Last 7 days ») | `ui/components/ListeningChart.kt` |
+| Totaux et stats de Profile lus en plusieurs morceaux | Corrigé : regroupement des nœuds | voir C1 |
+| Cartes cliquables sans rôle | Corrigé : `Role.Button` | voir C2 |
+
+## C1. Regroupement des stats pour TalkBack
+
+**Problème.** TalkBack s'arrêtait deux fois par tuile : sur « 14 », puis sur « Shows completed ». Même chose dans « Listening stats », pour « Listening time » puis le total, et pour la période puis les dates.
+
+**Correction.** `Modifier.semantics(mergeDescendants = true) {}` regroupe ces textes en un seul nœud :
+
+- `MetricTile` est lue « 14, Shows completed » (`ui/components/PodcastCards.kt`).
+- Le bloc « Listening time » + total est lu « Listening time, 4 h 32 min ».
+- Le bloc période + dates est lu « Last 7 days, Nov 19–25 » (`ui/components/ListeningChart.kt`).
+
+## C2. Rôle « bouton » sur les zones cliquables
+
+**Problème.** Les cartes et lignes cliquables avaient un libellé d'action (`onClickLabel`), mais pas de rôle. TalkBack ne les annonçait donc pas comme des boutons.
+
+**Correction.** `role = Role.Button` est ajouté aux 12 zones cliquables qui n'en avaient pas :
+
+- **Cartes d'épisode** : `ResumeFeaturedCard`, `EpisodeCard`, `LikedEpisodeRow` et `PanelRow` (`ui/components/EpisodeCards.kt`).
+- **Cartes de podcast et de bibliothèque** : `FeedCard`, `TrendingTile`, `CategoryTile`, `LikedShowRow` et `LibraryCard` (`ui/components/PodcastCards.kt`).
+- **Mini-lecteur** : la zone « Open Now playing » (`ui/components/BottomDock.kt`).
+- **Recherche** : les lignes de recherches récentes (`ui/overlays/SearchOverlays.kt`).
+- **Now playing** : la zone qui ouvre les détails de l'épisode (`ui/overlays/NowPlayingOverlay.kt`).
+
+Les boutons, puces et onglets migrés vers Material 3 (bloc A) avaient déjà leur rôle. Le voile cliquable qui ferme les panneaux n'en a pas besoin : il a déjà un libellé « Close ».
+
 ## Vérification
 
 ### Bloc A
@@ -153,6 +186,14 @@ Fichiers : `ui/screens/LikedEpisodesScreen.kt`, `ui/screens/LikedShowsScreen.kt`
   - Search : la saisie de « sig » affiche 3 podcasts sans valider. Le panneau garde la même taille avec 18 résultats (« s ») comme avec 3 (« signa »), et la longue liste défile sous les filtres.
   - Profile : Library sur une ligne, onglets « All / Year / Month / Week / Day », axe « 60 min / 30 min ». L'appui sur « Sun » affiche « 58 min » au-dessus de la barre, passée en violet pastel.
   - Liked episodes groupés par podcast, sans « Play all » ; Liked shows groupés par thème.
+
+### Bloc C
+
+- `./gradlew :app:testDebugUnitTest :app:installDebug` : compilation et tests unitaires OK.
+- L'arbre d'accessibilité de Profile (`adb shell uiautomator dump`) expose bien les noms complets des onglets de période et le résumé du graphique.
+- `uiautomator` affiche chaque texte séparément et ne montre ni les regroupements ni les rôles. À contrôler avec TalkBack (ou Accessibility Scanner) pour le dossier S07 :
+  - une tuile « Lifetime totals » est lue en une seule fois ;
+  - une carte Feed est annoncée comme un bouton.
 
 ## Captures « après »
 

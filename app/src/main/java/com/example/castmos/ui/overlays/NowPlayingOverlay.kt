@@ -75,7 +75,7 @@ fun NowPlayingOverlay(vm: CastmosViewModel) {
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
-                    .clickable(onClickLabel = "Open episode details") {
+                    .clickable(role = Role.Button, onClickLabel = "Open episode details") {
                         vm.replaceOverlay(Overlay.EpisodeDetails(episode.id))
                     },
                 verticalAlignment = Alignment.CenterVertically,
