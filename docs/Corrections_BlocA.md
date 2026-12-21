@@ -1,8 +1,10 @@
-# Corrections : bloc A (cahier des charges)
+# Corrections : blocs A (cahier des charges) et B (retours utilisateurs)
 
 Branche : `feature/KT_corrections`
-Référence : [CastmosAudit_Synthese.md](CastmosAudit_Synthese.md), section « A. Points qui bloquent le cahier des charges ».
+Référence : [CastmosAudit_Synthese.md](CastmosAudit_Synthese.md), sections « A. Points qui bloquent le cahier des charges » et « B. Corrections métier ».
 Captures « avant » : [screenshots_initiaux/](screenshots_initiaux/).
+
+# Bloc A : cahier des charges
 
 ## A1. Composants Material 3
 
@@ -67,7 +69,74 @@ Compléments :
 
 Le contour du champ de recherche était à 1,7:1 sur le fond, sous le minimum de 3:1 (WCAG 1.4.11). Une nouvelle couleur `CastmosColors.FieldBorder` (`#7A6896`) s'applique à tous les champs. Elle est à 3,6:1 sur `Surface` et à 4,0:1 sur le fond de l'écran.
 
+# Bloc B : corrections métier (retours utilisateurs)
+
+## B1. Home
+
+**Sections renommées** (retour PL : noms peu clairs) :
+
+| Avant | Après |
+|---|---|
+| Resume Listening | Continue listening |
+| Daily Cast | New episodes |
+| Feed | Recommended for you |
+
+**« Continue listening » allégé** (retour RK) :
+
+- Trois épisodes au maximum sur l'accueil (`HOME_RESUME_LIMIT`).
+- Un lien « See more » ouvre la liste complète, sur un nouvel écran « Continue listening » (`Screen.ContinueListening`, `ContinueListeningScreen`).
+- La carte mise en avant a désormais la même taille que les autres (pochette de 48 dp, hauteur minimale de 72 dp, au lieu de 72 dp et 104 dp). Son fond plus clair, sa barre de progression jaune et son bouton lecture jaune suffisent à la distinguer. `ResumeProgress` accepte maintenant des couleurs `fill` et `track`.
+
+**« New episodes » allégé** (retour RK) : les épisodes s'affichent en liste simple avec séparateurs, sans fond ni contour. `EpisodeCard` gagne un paramètre `framed = false` pour cette variante. Les badges « New » passent du jaune à la lavande (texte `Lavender` sur fond `ButtonSecondary`, contraste 7,4:1), pour garder le jaune aux actions de lecture (`ui/components/Common.kt`, `NewBadge`).
+
+**Sous-titre supprimé** (retour RK) : « Based on your science and tech listens » disparaît. « Recommended for you » utilise désormais le même `SectionHeader` que les autres sections, ce qui uniformise les espacements.
+
+Fichiers : `ui/screens/HomeScreen.kt`, `ui/components/EpisodeCards.kt`, `navigation/Destinations.kt`, `ui/CastmosApp.kt`, `ui/screens/SearchListScreens.kt` (`FullListScaffold` passe en `internal` pour être réutilisé).
+
+## B2. Search : recherche en temps réel
+
+Retour RK : la barre de recherche ne réagissait qu'à la validation.
+
+- Dès qu'un caractère est saisi, les résultats remplacent les recherches récentes sous le champ, et se mettent à jour à chaque frappe (state Compose `query`).
+- Le type de résultat est celui de la puce sélectionnée. Sans puce, c'est le premier type qui a des résultats (`bestScopeFor`).
+- « Go » ou la touche Entrée ouvrent toujours le panneau « Search results ».
+- Ouvrir un résultat enregistre la saisie dans les recherches récentes.
+- La liste de résultats (compteur, état vide « No … match », lignes) est factorisée dans `SearchResultsList`. L'aperçu en direct et le panneau « Search results » utilisent tous les deux ce composant.
+
+- **Taille fixe du panneau** : le panneau était centré et sa hauteur suivait le nombre de résultats, donc il changeait de taille et le champ se déplaçait à chaque frappe. Il occupe désormais toute la hauteur disponible au-dessus du clavier (`fillMaxHeight()`). L'en-tête, le champ et les filtres restent fixes, et seule la zone en dessous (résultats ou recherches récentes) défile. Elle revient en haut à chaque nouvelle saisie. `OverlayPanel` gagne un paramètre `scrollable = false` pour ce cas.
+
+Fichiers : `ui/overlays/SearchOverlays.kt`, `ui/components/OverlayPanel.kt`.
+
+## B3. Profile
+
+**Library** (retour RK) : l'icône et le nombre sont sur la même ligne, le libellé en dessous. La hauteur minimale de la carte passe de 100 dp à 76 dp. Fichier : `ui/components/PodcastCards.kt` (`LibraryCard`).
+
+**Graphique d'écoute** (retour RK : abréviations, valeurs précises) :
+
+- **Onglets de période** : « 12mo », « 30d », « 7d », « 24h » deviennent « Year », « Month », « Week », « Day ». « All time » devient « All ». TalkBack lit le nom complet de la période (« Last 7 days »).
+- **Graduations de l'axe** : « 60m », « 150h » deviennent « 60 min », « 150 h ». La colonne de l'axe passe de 35 dp à 44 dp.
+- **Barres cliquables** : un appui sélectionne la barre, qui passe en violet pastel (`ChartBarCurrent`, la teinte déjà utilisée pour la période en cours), de même que son libellé. Sa valeur exacte s'affiche dans une étiquette pastel au-dessus (« 58 min », « 56 h 5 min »). Tant qu'une barre est sélectionnée, la dernière barre reprend la couleur normale, pour qu'il n'y ait qu'une barre pastel à la fois. Un second appui désélectionne. La sélection est un state Compose remis à zéro au changement de période.
+- Une indication « Tap a bar to see its exact value. » s'affiche sous le graphique.
+
+Fichiers : `ui/components/ListeningChart.kt`, `data/Models.kt`, `data/ListeningStatsData.kt`.
+
+**Liked episodes** (retour RK) :
+
+- Le bouton « Play all » est supprimé.
+- Les épisodes sont regroupés par podcast. Chaque groupe a un en-tête avec le nom du podcast et son nombre d'épisodes (`GroupHeader`, marqué comme titre pour TalkBack).
+- Le compteur devient « 24 episodes saved · 8 shows ».
+- Les lignes n'affichent plus le nom du podcast, déjà dans l'en-tête (`showTitleInMeta = false`).
+
+**Liked shows** (retour RK) :
+
+- Les podcasts sont regroupés par thème, dans l'ordre des catégories du catalogue, avec le même `GroupHeader`.
+- La ligne n'affiche plus la catégorie, déjà dans l'en-tête (`showCategory = false`).
+
+Fichiers : `ui/screens/LikedEpisodesScreen.kt`, `ui/screens/LikedShowsScreen.kt`, `ui/components/EpisodeCards.kt`, `ui/components/PodcastCards.kt`.
+
 ## Vérification
+
+### Bloc A
 
 - `./gradlew :app:testDebugUnitTest :app:assembleDebug` : compilation et tests unitaires OK.
 - Contrôle sur l'émulateur (1080 × 2400) :
@@ -76,9 +145,23 @@ Le contour du champ de recherche était à 1,7:1 sur le fond, sous le minimum de
   - Edit profile : message d'erreur, bouton désactivé, puis Snackbar de confirmation.
   - Recherche : nouveau champ, puces `FilterChip`, bouton « Go ».
 
+### Bloc B
+
+- `./gradlew :app:testDebugUnitTest :app:installDebug` : compilation et tests unitaires OK.
+- Contrôle sur l'émulateur :
+  - Home : nouvelles sections, 3 épisodes « Continue listening » de même taille, « See more » ouvre la liste complète (4 épisodes), badges « New » en lavande.
+  - Search : la saisie de « sig » affiche 3 podcasts sans valider. Le panneau garde la même taille avec 18 résultats (« s ») comme avec 3 (« signa »), et la longue liste défile sous les filtres.
+  - Profile : Library sur une ligne, onglets « All / Year / Month / Week / Day », axe « 60 min / 30 min ». L'appui sur « Sun » affiche « 58 min » au-dessus de la barre, passée en violet pastel.
+  - Liked episodes groupés par podcast, sans « Play all » ; Liked shows groupés par thème.
+
 ## Captures « après »
 
 À prendre aux mêmes endroits que `screenshots_initiaux/`, en particulier :
 
 - `Accueil_PoliceAgrandie_*`, `Search_PoliceAgrandie_*`, `Profile_PoliceAgrandie_*` (police à 1.5)
 - `Profile_Edit` : état invalide, puis Snackbar de confirmation
+- `Accueil_1`, `Accueil_2` : sections renommées, « Continue listening » limité, « New episodes » en liste
+- Nouvel écran « Continue listening » (via « See more »)
+- `Search` : recherche en temps réel pendant la saisie
+- `Profile` : Library, onglets de période et barre sélectionnée
+- `Profile_LikedEpisodes`, `Profile_LikedShows` : regroupements

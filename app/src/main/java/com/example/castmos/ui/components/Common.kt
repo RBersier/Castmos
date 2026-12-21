@@ -144,10 +144,10 @@ fun NewBadge(modifier: Modifier = Modifier) {
     Text(
         text = "New",
         style = CastmosType.Caption.copy(fontWeight = FontWeight.Bold),
-        color = CastmosColors.Primary,
+        color = CastmosColors.Lavender,
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(CastmosColors.ActiveSurface)
+            .background(CastmosColors.ButtonSecondary)
             .padding(horizontal = 10.dp, vertical = 1.dp),
     )
 }

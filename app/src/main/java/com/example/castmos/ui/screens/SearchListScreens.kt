@@ -66,7 +66,7 @@ fun BrowseCategoriesScreen(vm: CastmosViewModel, contentPadding: PaddingValues) 
 
 /** Gabarit commun des listes complètes : en-tête avec retour, compteur, contenu défilant. */
 @Composable
-private fun FullListScaffold(
+internal fun FullListScaffold(
     title: String,
     count: String,
     onBack: () -> Unit,

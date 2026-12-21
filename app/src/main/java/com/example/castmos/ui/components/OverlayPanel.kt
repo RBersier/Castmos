@@ -27,7 +27,8 @@ import com.example.castmos.ui.theme.CastmosType
 
 /**
  * Carte des panneaux superposés (Now playing, détails, recherche…), centrée à l'écran.
- * Le contenu défile si le panneau dépasse la hauteur disponible.
+ * Le contenu défile si le panneau dépasse la hauteur disponible. Avec [scrollable] à false,
+ * c'est au contenu de gérer son propre défilement (panneau de hauteur fixe).
  */
 @Composable
 fun OverlayPanel(
@@ -35,6 +36,7 @@ fun OverlayPanel(
     modifier: Modifier = Modifier,
     background: Color = CastmosColors.OverlaySurface,
     border: Color = CastmosColors.OverlayBorder,
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -43,7 +45,7 @@ fun OverlayPanel(
             .fillMaxWidth()
             .cardSurface(background, border, RoundedCornerShape(24.dp))
             .semantics { paneTitle = title }
-            .verticalScroll(rememberScrollState())
+            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(bottom = 24.dp),
         content = content,
     )

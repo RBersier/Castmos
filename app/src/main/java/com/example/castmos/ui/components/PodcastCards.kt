@@ -161,6 +161,7 @@ fun LikedShowRow(
     replayTitle: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showCategory: Boolean = true,
 ) {
     val shape = RoundedCornerShape(16.dp)
     Row(
@@ -176,7 +177,7 @@ fun LikedShowRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(show.title, style = CastmosType.Title, color = CastmosColors.TextPrimary)
-            Text(show.category, style = CastmosType.Label, color = CastmosColors.Lavender)
+            if (showCategory) Text(show.category, style = CastmosType.Label, color = CastmosColors.Lavender)
             if (replayTitle != null) {
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -204,11 +205,12 @@ fun LibraryCard(
     val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = modifier
-            .heightIn(min = 100.dp)
+            .heightIn(min = 76.dp)
             .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorderSoft, shape)
             .clickable(onClickLabel = "Open $label", onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
+        // Icône et nombre sur la même ligne, libellé dessous.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
@@ -218,11 +220,11 @@ fun LibraryCard(
             ) {
                 Icon(icon, null, tint = CastmosColors.Lavender, modifier = Modifier.size(17.dp))
             }
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(10.dp))
+            Text(count.toString(), style = CastmosType.Heading, color = CastmosColors.TextPrimary, modifier = Modifier.weight(1f))
             Icon(CastmosIcons.ChevronSmall, null, tint = CastmosColors.TextSecondary, modifier = Modifier.size(8.dp))
         }
-        Spacer(Modifier.height(2.dp))
-        Text(count.toString(), style = CastmosType.Heading, color = CastmosColors.TextPrimary)
+        Spacer(Modifier.height(4.dp))
         Text(label, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextSecondary)
     }
 }

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -75,7 +77,12 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
         vm.openOverlay(Overlay.SearchResults(text.trim(), scope ?: search.bestScopeFor(text)))
     }
 
-    OverlayPanel(title = "Search", border = CastmosColors.SurfaceBorder) {
+    // Hauteur fixe (tout l'espace au-dessus du clavier) : le panneau et le champ ne bougent
+    // pas pendant la saisie ; seule la zone sous les filtres défile.
+    val listScroll = rememberScrollState()
+    LaunchedEffect(query) { listScroll.scrollTo(0) }
+
+    OverlayPanel(title = "Search", border = CastmosColors.SurfaceBorder, modifier = Modifier.fillMaxHeight(), scrollable = false) {
         OverlayHeader("Search", onBack = vm::popOverlay)
 
         // Champ de saisie : `OutlinedTextField` Material 3.
@@ -125,47 +132,65 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
             onSelected = search::toggleScope,
         )
 
-        Row(
+        Column(
             Modifier
-                .padding(start = 16.dp, end = 8.dp, top = 6.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+                .weight(1f)
+                .verticalScroll(listScroll),
         ) {
-            Text("Recent searches", style = CastmosType.Subtitle, color = CastmosColors.TextPrimary, modifier = Modifier.weight(1f))
-            if (search.recentSearches.isNotEmpty()) {
-                TextAction("Clear", onClick = search::clearRecent, color = CastmosColors.Lavender)
-            }
-        }
-        if (search.recentSearches.isEmpty()) {
-            Text(
-                "No recent searches",
-                style = CastmosType.Body,
-                color = CastmosColors.TextSecondary,
-                modifier = Modifier.padding(start = 16.dp, top = 12.dp),
-            )
-        }
-        Column(Modifier.padding(horizontal = 16.dp)) {
-            search.recentSearches.forEach { recent ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Row(
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = 56.dp)
-                            .clickable(onClickLabel = "Search $recent again") { submit(recent, search.scope) },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(CastmosIcons.Clock, null, tint = CastmosColors.TextSecondary, modifier = Modifier.padding(start = 3.dp).size(18.dp))
-                        Text(
-                            recent,
-                            style = CastmosType.Title,
-                            color = CastmosColors.TextPrimary,
-                            modifier = Modifier.padding(start = 12.dp).weight(1f),
-                        )
-                        Icon(CastmosIcons.ArrowRight, null, tint = CastmosColors.TextSecondary, modifier = Modifier.padding(end = 8.dp).size(14.dp))
+            if (query.isBlank()) {
+                Row(
+                    Modifier
+                        .padding(start = 16.dp, end = 8.dp, top = 6.dp)
+                        .fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Recent searches", style = CastmosType.Subtitle, color = CastmosColors.TextPrimary, modifier = Modifier.weight(1f))
+                    if (search.recentSearches.isNotEmpty()) {
+                        TextAction("Clear", onClick = search::clearRecent, color = CastmosColors.Lavender)
                     }
-                    TextAction("Remove", onClick = { search.removeRecent(recent) }, color = CastmosColors.TextSecondary)
                 }
-                Divider(color = CastmosColors.SurfaceBorder)
+                if (search.recentSearches.isEmpty()) {
+                    Text(
+                        "No recent searches",
+                        style = CastmosType.Body,
+                        color = CastmosColors.TextSecondary,
+                        modifier = Modifier.padding(start = 16.dp, top = 12.dp),
+                    )
+                }
+                Column(Modifier.padding(horizontal = 16.dp)) {
+                    search.recentSearches.forEach { recent ->
+                        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 56.dp)
+                                    .clickable(onClickLabel = "Search $recent again") { submit(recent, search.scope) },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(CastmosIcons.Clock, null, tint = CastmosColors.TextSecondary, modifier = Modifier.padding(start = 3.dp).size(18.dp))
+                                Text(
+                                    recent,
+                                    style = CastmosType.Title,
+                                    color = CastmosColors.TextPrimary,
+                                    modifier = Modifier.padding(start = 12.dp).weight(1f),
+                                )
+                                Icon(CastmosIcons.ArrowRight, null, tint = CastmosColors.TextSecondary, modifier = Modifier.padding(end = 8.dp).size(14.dp))
+                            }
+                            TextAction("Remove", onClick = { search.removeRecent(recent) }, color = CastmosColors.TextSecondary)
+                        }
+                        Divider(color = CastmosColors.SurfaceBorder)
+                    }
+                }
+            } else {
+                // Recherche en temps réel : les résultats suivent la saisie, sans valider.
+                val liveScope = search.scope ?: search.bestScopeFor(query)
+                SearchResultsList(
+                    vm = vm,
+                    query = query.trim(),
+                    scope = liveScope,
+                    onResultOpened = { search.remember(query) },
+                    modifier = Modifier.padding(top = 12.dp),
+                )
             }
         }
     }
@@ -174,9 +199,6 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
 /** Résultats d'une recherche, filtrables par type. */
 @Composable
 fun SearchResultsOverlay(vm: CastmosViewModel, query: String, scope: SearchScope) {
-    val player = vm.player
-    val results = vm.search.results(query, scope)
-
     OverlayPanel(title = "Search results", border = Color(0xFF473759)) {
         OverlayHeader("Search results", onBack = vm::popOverlay)
 
@@ -205,6 +227,25 @@ fun SearchResultsOverlay(vm: CastmosViewModel, query: String, scope: SearchScope
             onSelected = { vm.replaceOverlay(Overlay.SearchResults(query, it)) },
         )
 
+        SearchResultsList(vm = vm, query = query, scope = scope)
+    }
+}
+
+/**
+ * Liste des résultats d'une recherche (compteur, état vide, lignes).
+ * Partagée par la saisie en temps réel et par le panneau « Search results ».
+ */
+@Composable
+private fun SearchResultsList(
+    vm: CastmosViewModel,
+    query: String,
+    scope: SearchScope,
+    modifier: Modifier = Modifier,
+    onResultOpened: () -> Unit = {},
+) {
+    val player = vm.player
+    val results = vm.search.results(query, scope)
+    Column(modifier) {
         Text(
             "${results.size} ${if (results.size == 1) scope.unit else scope.unitPlural}",
             style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold),
@@ -225,13 +266,14 @@ fun SearchResultsOverlay(vm: CastmosViewModel, query: String, scope: SearchScope
                     is SearchResult.ShowResult -> PanelRow(
                         title = result.title,
                         meta = result.meta,
-                        onClick = { vm.openOverlay(Overlay.ShowDetail(result.show.id)) },
+                        onClick = { onResultOpened(); vm.openOverlay(Overlay.ShowDetail(result.show.id)) },
                         leading = { ShowCover(result.show, size = 40.dp, cornerRadius = 8.dp) },
                     )
                     is SearchResult.EpisodeResult -> PanelRow(
                         title = result.title,
                         meta = result.meta,
                         onClick = {
+                            onResultOpened()
                             player.play(result.episode.id)
                             vm.closeOverlays()
                             vm.openOverlay(Overlay.NowPlaying)
@@ -244,13 +286,13 @@ fun SearchResultsOverlay(vm: CastmosViewModel, query: String, scope: SearchScope
                     is SearchResult.ChannelResult -> PanelRow(
                         title = result.title,
                         meta = result.meta,
-                        onClick = { vm.openOverlay(Overlay.CollectionDetail(result.channel.name, CollectionKind.Channel)) },
+                        onClick = { onResultOpened(); vm.openOverlay(Overlay.CollectionDetail(result.channel.name, CollectionKind.Channel)) },
                         leading = { GlyphTile(CastmosIcons.ChannelTile) },
                     )
                     is SearchResult.CategoryResult -> PanelRow(
                         title = result.title,
                         meta = result.meta,
-                        onClick = { vm.openOverlay(Overlay.CollectionDetail(result.category.name, CollectionKind.Category)) },
+                        onClick = { onResultOpened(); vm.openOverlay(Overlay.CollectionDetail(result.category.name, CollectionKind.Category)) },
                         leading = { GlyphTile(result.category.glyph, tint = result.category.accent) },
                     )
                 }

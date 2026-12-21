@@ -32,7 +32,10 @@ import com.example.castmos.ui.icons.CastmosIcons
 import com.example.castmos.ui.theme.CastmosColors
 import com.example.castmos.ui.theme.CastmosType
 
-/** Carte mise en avant de « Resume Listening » (pochette 72 dp, bouton lecture jaune). */
+/**
+ * Carte mise en avant de « Continue listening » : mêmes dimensions que [EpisodeCard] ;
+ * l'emphase vient du fond plus clair, de la progression jaune et du bouton lecture jaune.
+ */
 @Composable
 fun ResumeFeaturedCard(
     episode: Episode,
@@ -44,11 +47,11 @@ fun ResumeFeaturedCard(
     onOpenDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 104.dp)
+            .heightIn(min = 72.dp)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(Color(0xFF291D3E), Color(0xFF1B132B))))
             .cardSurface(Color.Transparent, Color(0xFF433459), shape),
@@ -57,30 +60,23 @@ fun ResumeFeaturedCard(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = 104.dp)
+                .heightIn(min = 72.dp)
                 .clickable(onClickLabel = "Open episode details", onClick = onOpenDetails)
-                .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ShowCover(show, size = 72.dp, cornerRadius = 8.dp)
+            ShowCover(show, size = 48.dp, cornerRadius = 8.dp)
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(show.title, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.Lavender, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(show.title, style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.Lavender, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     episode.title,
-                    style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold),
+                    style = CastmosType.Body.copy(fontWeight = FontWeight.Bold),
                     color = CastmosColors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(8.dp))
-                ProgressLine(progress, Modifier.fillMaxWidth(0.9f), height = 4.dp, track = Color(0xFF695781))
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "$remainingMinutes min left",
-                    style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold),
-                    color = CastmosColors.TextSecondary,
-                )
+                ResumeProgress(progress, remainingMinutes, fill = CastmosColors.Primary, track = Color(0xFF695781))
             }
         }
         PlayButton(
@@ -88,14 +84,15 @@ fun ResumeFeaturedCard(
             contentDescription = if (isCurrentAndPlaying) "Pause ${episode.title}" else "Resume ${episode.title}",
             style = PlayButtonStyle.Primary,
             playing = isCurrentAndPlaying,
-            modifier = Modifier.padding(end = 12.dp),
+            modifier = Modifier.padding(horizontal = 12.dp),
         )
     }
 }
 
 /**
- * Carte compacte d'un épisode (72 dp) : reprise d'écoute ou « Daily Cast ».
+ * Carte compacte d'un épisode (72 dp) : reprise d'écoute ou « New episodes ».
  * [bottomContent] affiche soit la progression, soit la date de publication.
+ * Avec [framed] à false, la carte n'a ni fond ni contour (ligne de liste simple).
  */
 @Composable
 fun EpisodeCard(
@@ -105,6 +102,7 @@ fun EpisodeCard(
     onPlay: () -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    framed: Boolean = true,
     bottomContent: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(16.dp)
@@ -112,7 +110,7 @@ fun EpisodeCard(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
-            .cardSurface(CastmosColors.CardDark, CastmosColors.CardBorder, shape),
+            .then(if (framed) Modifier.cardSurface(CastmosColors.CardDark, CastmosColors.CardBorder, shape) else Modifier.clip(shape)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -120,7 +118,7 @@ fun EpisodeCard(
                 .weight(1f)
                 .heightIn(min = 72.dp)
                 .clickable(onClickLabel = "Open episode details", onClick = onOpen)
-                .padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
+                .padding(start = if (framed) 12.dp else 0.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ShowCover(show, size = 48.dp, cornerRadius = 8.dp)
@@ -141,14 +139,19 @@ fun EpisodeCard(
             onClick = onPlay,
             contentDescription = if (isCurrentAndPlaying) "Pause ${episode.title}" else "Play ${episode.title}",
             playing = isCurrentAndPlaying,
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(start = 12.dp, end = if (framed) 12.dp else 0.dp),
         )
     }
 }
 
 /** Ligne de progression « 27 min left » des cartes compactes. */
 @Composable
-fun ResumeProgress(progress: Float, remainingMinutes: Int) {
+fun ResumeProgress(
+    progress: Float,
+    remainingMinutes: Int,
+    fill: Color = CastmosColors.Lavender,
+    track: Color = Color(0xFF6A597D),
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         ProgressLine(
             progress,
@@ -156,8 +159,8 @@ fun ResumeProgress(progress: Float, remainingMinutes: Int) {
                 .weight(1f)
                 .padding(end = 8.dp),
             height = 3.dp,
-            track = Color(0xFF6A597D),
-            fill = CastmosColors.Lavender,
+            track = track,
+            fill = fill,
         )
         Text(
             "$remainingMinutes min left",
@@ -186,6 +189,7 @@ fun LikedEpisodeRow(
     onOpen: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
+    showTitleInMeta: Boolean = true,
 ) {
     val shape = RoundedCornerShape(16.dp)
     Row(
@@ -214,7 +218,7 @@ fun LikedEpisodeRow(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "${show.title} · ${episode.durationMinutes} min",
+                    if (showTitleInMeta) "${show.title} · ${episode.durationMinutes} min" else "${episode.durationMinutes} min",
                     style = CastmosType.Label,
                     color = CastmosColors.TextSecondary,
                     maxLines = 1,

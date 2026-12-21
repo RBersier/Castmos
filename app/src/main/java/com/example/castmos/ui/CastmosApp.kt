@@ -25,6 +25,7 @@ import com.example.castmos.state.CastmosViewModel
 import com.example.castmos.ui.components.BottomDock
 import com.example.castmos.ui.overlays.OverlayHost
 import com.example.castmos.ui.screens.BrowseCategoriesScreen
+import com.example.castmos.ui.screens.ContinueListeningScreen
 import com.example.castmos.ui.screens.HomeScreen
 import com.example.castmos.ui.screens.LikedEpisodesScreen
 import com.example.castmos.ui.screens.LikedShowsScreen
@@ -92,6 +93,7 @@ private fun ScreenContent(vm: CastmosViewModel, screen: Screen, padding: Padding
         Screen.Home -> HomeScreen(vm, padding)
         Screen.Search -> SearchScreen(vm, padding)
         Screen.Profile -> ProfileScreen(vm, padding)
+        Screen.ContinueListening -> ContinueListeningScreen(vm, padding)
         Screen.Trending -> TrendingScreen(vm, padding)
         Screen.BrowseCategories -> BrowseCategoriesScreen(vm, padding)
         Screen.LikedEpisodes -> LikedEpisodesScreen(vm, padding)
