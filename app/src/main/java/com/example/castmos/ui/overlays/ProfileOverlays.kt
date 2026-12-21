@@ -8,15 +8,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,7 +64,13 @@ fun EditProfileOverlay(vm: CastmosViewModel) {
     var name by rememberSaveable { mutableStateOf(vm.identity.name) }
     var handle by rememberSaveable { mutableStateOf(vm.identity.handle) }
     val cleanHandle = handle.trim().let { if (it.isEmpty() || it.startsWith("@")) it else "@$it" }
-    val canSave = name.isNotBlank() && cleanHandle.length > 1
+    val nameError = if (name.isBlank()) "Enter a display name." else null
+    val handleError = when {
+        cleanHandle.length <= 1 -> "Enter a username."
+        cleanHandle.any { it.isWhitespace() } -> "Usernames can't contain spaces."
+        else -> null
+    }
+    val canSave = nameError == null && handleError == null
 
     OverlayPanel(title = "Edit profile", background = Color(0xFF161021), border = ProfileBorder) {
         OverlayHeader("Edit profile", modifier = Modifier.padding(top = 4.dp), trailing = { CloseButton(onClick = vm::popOverlay) })
@@ -72,8 +80,8 @@ fun EditProfileOverlay(vm: CastmosViewModel) {
             color = CastmosColors.TextSecondary,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
         )
-        ProfileField("Display name", name, { name = it }, Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp))
-        ProfileField("Username", handle, { handle = it }, Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp))
+        ProfileField("Display name", name, { name = it }, nameError, Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp))
+        ProfileField("Username", handle, { handle = it }, handleError, Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp))
 
         Text(
             "Sample identities",
@@ -115,11 +123,10 @@ fun EditProfileOverlay(vm: CastmosViewModel) {
             )
             PrimaryButton(
                 text = "Save profile",
+                enabled = canSave,
                 onClick = {
-                    if (canSave) {
-                        vm.saveIdentity(ProfileIdentity(name.trim(), cleanHandle))
-                        vm.popOverlay()
-                    }
+                    vm.saveIdentity(ProfileIdentity(name.trim(), cleanHandle))
+                    vm.popOverlay()
                 },
                 modifier = Modifier.weight(1f),
             )
@@ -127,28 +134,43 @@ fun EditProfileOverlay(vm: CastmosViewModel) {
     }
 }
 
+/** Champ du profil : `OutlinedTextField` Material 3, avec message d'erreur sous le champ. */
 @Composable
-private fun ProfileField(label: String, value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .fillMaxWidth()
-            .cardSurface(CastmosColors.Canvas, ProfileBorder, RoundedCornerShape(16.dp))
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    ) {
-        Text(label, style = CastmosType.Label.copy(fontWeight = FontWeight.Medium), color = CastmosColors.TextSecondary)
-        Spacer(Modifier.height(4.dp))
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
-            textStyle = CastmosType.Title.copy(color = CastmosColors.TextPrimary),
-            cursorBrush = SolidColor(CastmosColors.Primary),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = label },
-        )
-    }
+private fun ProfileField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    error: String?,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = true,
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
+        textStyle = CastmosType.Title,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+        shape = RoundedCornerShape(16.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = CastmosColors.TextPrimary,
+            unfocusedTextColor = CastmosColors.TextPrimary,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            errorContainerColor = Color.Transparent,
+            focusedBorderColor = CastmosColors.Lavender,
+            unfocusedBorderColor = CastmosColors.FieldBorder,
+            focusedLabelColor = CastmosColors.Lavender,
+            unfocusedLabelColor = CastmosColors.TextSecondary,
+            cursorColor = CastmosColors.Primary,
+            errorBorderColor = CastmosColors.Error,
+            errorLabelColor = CastmosColors.Error,
+            errorSupportingTextColor = CastmosColors.Error,
+            errorCursorColor = CastmosColors.Error,
+        ),
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -156,7 +178,7 @@ private fun IdentityOption(identity: ProfileIdentity, selected: Boolean, onSelec
     Row(
         Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .cardSurface(CastmosColors.Surface, ProfileBorder, RoundedCornerShape(12.dp))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(start = 14.dp, end = 14.dp),

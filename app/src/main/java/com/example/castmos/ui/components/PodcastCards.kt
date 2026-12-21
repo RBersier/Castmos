@@ -39,11 +39,11 @@ fun FeedCard(show: Show, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
-            .height(108.dp)
+            .heightIn(min = 108.dp)
             .cardSurface(Color(0xFF1B172A), Color(0xFF362E48), shape)
             .clickable(onClickLabel = "Open ${show.title} details", onClick = onClick),
     ) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.matchParentSize()) {
             // Traînée orbitale décorative en haut à droite.
             drawArc(
                 color = Color(0xFF534770),
@@ -64,7 +64,7 @@ fun FeedCard(show: Show, onClick: () -> Unit, modifier: Modifier = Modifier) {
                 .padding(top = 14.dp, end = 16.dp)
                 .size(12.dp),
         )
-        Column(Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp)) {
+        Column(Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 8.dp)) {
             ShowCover(show, size = 52.dp, cornerRadius = 8.dp)
             Spacer(Modifier.height(3.dp))
             Text(
@@ -118,11 +118,11 @@ fun CategoryTile(
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
-            .height(height)
+            .heightIn(min = height)
             .cardSurface(category.background, category.border, shape)
             .clickable(onClickLabel = "Open ${category.name}", onClick = onClick),
     ) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.matchParentSize()) {
             val haloWidth = 68.dp.toPx()
             val left = size.width - 54.dp.toPx()
             drawOval(category.halo, topLeft = Offset(left, -6.dp.toPx()), size = Size(haloWidth, size.height + 12.dp.toPx()))
@@ -149,7 +149,7 @@ fun CategoryTile(
             color = CastmosColors.TextPrimary,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = 12.dp, end = 60.dp),
+                .padding(start = 12.dp, end = 60.dp, top = 8.dp, bottom = 8.dp),
         )
     }
 }
@@ -204,7 +204,7 @@ fun LibraryCard(
     val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = modifier
-            .height(100.dp)
+            .heightIn(min = 100.dp)
             .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorderSoft, shape)
             .clickable(onClickLabel = "Open $label", onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -232,7 +232,7 @@ fun LibraryCard(
 fun MetricTile(value: String, label: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .height(64.dp)
+            .heightIn(min = 64.dp)
             .cardSurface(Color(0xFF151021), CastmosColors.SurfaceBorderSoft, RoundedCornerShape(12.dp))
             .padding(8.dp),
     ) {
@@ -241,7 +241,7 @@ fun MetricTile(value: String, label: String, modifier: Modifier = Modifier) {
             label,
             style = CastmosType.Caption.copy(fontWeight = FontWeight.SemiBold),
             color = CastmosColors.TextSecondary,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

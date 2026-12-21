@@ -6,6 +6,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -75,7 +78,7 @@ private fun PeriodSelector(selected: ListeningPeriod, onSelected: (ListeningPeri
     Row(
         Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(16.dp))
             .background(CastmosColors.Canvas)
             .selectableGroup(),
@@ -86,7 +89,8 @@ private fun PeriodSelector(selected: ListeningPeriod, onSelected: (ListeningPeri
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxSize()
+                    .fillMaxHeight()
+                    .heightIn(min = 48.dp)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelected(period) })
                     .padding(horizontal = 2.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(12.dp))

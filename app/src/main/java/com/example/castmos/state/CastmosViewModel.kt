@@ -34,6 +34,21 @@ class CastmosViewModel : ViewModel() {
 
     fun saveIdentity(value: ProfileIdentity) {
         identity = value
+        showMessage("Profile updated")
+    }
+
+    // --- Messages de confirmation (Snackbar) ----------------------------------------------------
+
+    /** Message à afficher une fois dans la Snackbar, puis effacé par [messageShown]. */
+    var pendingMessage: String? by mutableStateOf(null)
+        private set
+
+    fun showMessage(text: String) {
+        pendingMessage = text
+    }
+
+    fun messageShown() {
+        pendingMessage = null
     }
 
     fun selectPeriod(value: ListeningPeriod) {

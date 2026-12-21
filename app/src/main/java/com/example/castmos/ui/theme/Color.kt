@@ -21,12 +21,14 @@ object CastmosColors {
     val LavenderSoft = Color(0xFFD0B9FA)
     val TextMuted = Color(0xFFBDB6CC)
     val OnPrimary = Color(0xFF171006)
+    val Error = Color(0xFFFFB4AB)           // Erreurs de saisie (rouge clair lisible sur fond sombre)
 
     // Surfaces & contours
     val CardDark = Color(0xFF14101F)
     val CardBorder = Color(0xFF2E233C)
     val SurfaceBorder = Color(0xFF433351)
     val SurfaceBorderSoft = Color(0xFF37294D)
+    val FieldBorder = Color(0xFF7A6896)     // Contour des champs de saisie (≥ 3:1 sur le fond)
     val OverlaySurface = Color(0xFF151020)
     val OverlayBorder = Color(0xFF433454)
     val RaisedSurface = Color(0xFF20172F)

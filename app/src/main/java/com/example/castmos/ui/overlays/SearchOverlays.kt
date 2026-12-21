@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -75,48 +78,41 @@ fun SearchFocusOverlay(vm: CastmosViewModel) {
     OverlayPanel(title = "Search", border = CastmosColors.SurfaceBorder) {
         OverlayHeader("Search", onBack = vm::popOverlay)
 
-        Row(
-            Modifier
+        // Champ de saisie : `OutlinedTextField` Material 3.
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text(search.placeholder, style = CastmosType.Title.copy(fontWeight = FontWeight.Normal)) },
+            leadingIcon = { Icon(CastmosIcons.Magnifier, null, modifier = Modifier.size(18.dp)) },
+            trailingIcon = if (query.isNotEmpty()) {
+                { TextButton(onClick = { submit(query) }, colors = ButtonDefaults.textButtonColors(contentColor = CastmosColors.Lavender)) { Text("Go", style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold)) } }
+            } else null,
+            singleLine = true,
+            textStyle = CastmosType.Title,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { submit(query) }),
+            shape = RoundedCornerShape(20.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = CastmosColors.TextPrimary,
+                unfocusedTextColor = CastmosColors.TextPrimary,
+                focusedContainerColor = CastmosColors.Surface,
+                unfocusedContainerColor = CastmosColors.Surface,
+                focusedBorderColor = CastmosColors.Lavender,
+                unfocusedBorderColor = CastmosColors.FieldBorder,
+                focusedPlaceholderColor = CastmosColors.TextSecondary,
+                unfocusedPlaceholderColor = CastmosColors.TextSecondary,
+                focusedLeadingIconColor = CastmosColors.Lavender,
+                unfocusedLeadingIconColor = CastmosColors.Lavender,
+                focusedTrailingIconColor = CastmosColors.Lavender,
+                unfocusedTrailingIconColor = CastmosColors.Lavender,
+                cursorColor = CastmosColors.Primary,
+            ),
+            modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .padding(top = 12.dp)
                 .fillMaxWidth()
-                .height(56.dp)
-                .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorder, RoundedCornerShape(20.dp))
-                .padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(CastmosIcons.Magnifier, null, tint = CastmosColors.Lavender, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(13.dp))
-            Box(Modifier.weight(1f)) {
-                if (query.isEmpty()) {
-                    Text(search.placeholder, style = CastmosType.Title.copy(fontWeight = FontWeight.Normal), color = CastmosColors.TextSecondary)
-                }
-                BasicTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
-                    textStyle = CastmosType.Title.copy(color = CastmosColors.TextPrimary),
-                    cursorBrush = SolidColor(CastmosColors.Primary),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { submit(query) }),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                        .semantics { contentDescription = search.placeholder },
-                )
-            }
-            if (query.isNotEmpty()) {
-                Text(
-                    "Go",
-                    style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = CastmosColors.Lavender,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(role = Role.Button, onClickLabel = "Search") { submit(query) }
-                        .padding(horizontal = 8.dp, vertical = 14.dp),
-                )
-            }
-        }
+                .focusRequester(focusRequester),
+        )
 
         Text(
             "Search in",
@@ -189,7 +185,7 @@ fun SearchResultsOverlay(vm: CastmosViewModel, query: String, scope: SearchScope
                 .padding(horizontal = 16.dp)
                 .padding(top = 12.dp)
                 .fillMaxWidth()
-                .height(50.dp)
+                .heightIn(min = 50.dp)
                 .cardSurface(CastmosColors.Surface, Color(0xFF473759), RoundedCornerShape(16.dp))
                 .padding(start = 16.dp),
             verticalAlignment = Alignment.CenterVertically,

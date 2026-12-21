@@ -48,7 +48,7 @@ fun ResumeFeaturedCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(104.dp)
+            .heightIn(min = 104.dp)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(Color(0xFF291D3E), Color(0xFF1B132B))))
             .cardSurface(Color.Transparent, Color(0xFF433459), shape),
@@ -57,15 +57,15 @@ fun ResumeFeaturedCard(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .height(104.dp)
+                .heightIn(min = 104.dp)
                 .clickable(onClickLabel = "Open episode details", onClick = onOpenDetails)
-                .padding(start = 12.dp),
+                .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ShowCover(show, size = 72.dp, cornerRadius = 8.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(show.title, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.Lavender)
+                Text(show.title, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.Lavender, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     episode.title,
                     style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold),
@@ -111,22 +111,22 @@ fun EpisodeCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .heightIn(min = 72.dp)
             .cardSurface(CastmosColors.CardDark, CastmosColors.CardBorder, shape),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             modifier = Modifier
                 .weight(1f)
-                .height(72.dp)
+                .heightIn(min = 72.dp)
                 .clickable(onClickLabel = "Open episode details", onClick = onOpen)
-                .padding(start = 12.dp),
+                .padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ShowCover(show, size = 48.dp, cornerRadius = 8.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(show.title, style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.Lavender)
+                Text(show.title, style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.Lavender, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     episode.title,
                     style = CastmosType.Body.copy(fontWeight = FontWeight.Bold),

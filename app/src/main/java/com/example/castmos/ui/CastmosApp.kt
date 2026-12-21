@@ -8,7 +8,15 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.castmos.navigation.Overlay
@@ -33,9 +41,30 @@ import com.example.castmos.ui.theme.CastmosColors
 fun CastmosApp(vm: CastmosViewModel) {
     BackHandler(enabled = vm.canGoBack) { vm.back() }
 
+    // Confirmation d'une action (ex. « Profile updated ») affichée au-dessus du dock.
+    val snackbarHostState = remember { SnackbarHostState() }
+    val message = vm.pendingMessage
+    LaunchedEffect(message) {
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            vm.messageShown()
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = CastmosColors.Canvas,
+            snackbarHost = {
+                SnackbarHost(snackbarHostState) { data ->
+                    Snackbar(
+                        snackbarData = data,
+                        containerColor = CastmosColors.RaisedSurface,
+                        contentColor = CastmosColors.TextPrimary,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.border(1.dp, CastmosColors.RaisedBorder, RoundedCornerShape(16.dp)),
+                    )
+                }
+            },
             bottomBar = {
                 BottomDock(
                     player = vm.player,

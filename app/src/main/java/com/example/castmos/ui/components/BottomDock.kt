@@ -6,17 +6,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -81,10 +83,10 @@ fun MiniPlayer(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .cardSurface(CastmosColors.MiniPlayer, CastmosColors.MiniPlayerBorder, RoundedCornerShape(16.dp)),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp, end = 2.dp, top = 2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp, end = 2.dp, top = 2.dp, bottom = 4.dp)) {
             Row(
                 modifier = Modifier
                     .weight(1f)
@@ -140,57 +142,44 @@ fun MiniPlayer(
     }
 }
 
+/** Barre de navigation principale : `NavigationBar` Material 3 aux couleurs Castmos. */
 @Composable
 fun BottomNavigation(
     currentTab: Tab,
     onTabSelected: (Tab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(CastmosColors.NavBar)
-            .navigationBarsPadding()
-            .height(64.dp)
-            .padding(horizontal = 8.dp)
-            .selectableGroup(),
+    NavigationBar(
+        modifier = modifier,
+        containerColor = CastmosColors.NavBar,
+        tonalElevation = 0.dp,
     ) {
-        NavItem("Home", CastmosIcons.Home, currentTab == Tab.Home, { onTabSelected(Tab.Home) }, Modifier.weight(1f))
-        NavItem("Search", CastmosIcons.Search, currentTab == Tab.Search, { onTabSelected(Tab.Search) }, Modifier.weight(1f))
-        NavItem("Profile", CastmosIcons.Profile, currentTab == Tab.Profile, { onTabSelected(Tab.Profile) }, Modifier.weight(1f))
+        NavItem("Home", CastmosIcons.Home, currentTab == Tab.Home) { onTabSelected(Tab.Home) }
+        NavItem("Search", CastmosIcons.Search, currentTab == Tab.Search) { onTabSelected(Tab.Search) }
+        NavItem("Profile", CastmosIcons.Profile, currentTab == Tab.Profile) { onTabSelected(Tab.Profile) }
     }
 }
 
 @Composable
-private fun NavItem(
+private fun RowScope.NavItem(
     label: String,
     icon: ImageVector,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val color = if (selected) CastmosColors.Primary else CastmosColors.TextSecondary
-    Column(
-        modifier = modifier
-            .selectable(selected = selected, onClick = onClick, role = Role.Tab)
-            .padding(top = 5.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(width = 64.dp, height = 32.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(if (selected) CastmosColors.NavIndicator else Color.Transparent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(19.dp))
-        }
-        Spacer(Modifier.height(1.dp))
-        Text(
-            label,
-            style = CastmosType.Label.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold),
-            color = color,
-        )
-    }
+    NavigationBarItem(
+        selected = selected,
+        onClick = onClick,
+        icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(19.dp)) },
+        label = {
+            Text(label, style = CastmosType.Label.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold))
+        },
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = CastmosColors.Primary,
+            selectedTextColor = CastmosColors.Primary,
+            indicatorColor = CastmosColors.NavIndicator,
+            unselectedIconColor = CastmosColors.TextSecondary,
+            unselectedTextColor = CastmosColors.TextSecondary,
+        ),
+    )
 }

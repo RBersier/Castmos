@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -91,8 +92,8 @@ private fun SearchFieldButton(placeholder: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp)
-            .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorder, RoundedCornerShape(20.dp))
+            .heightIn(min = 50.dp)
+            .cardSurface(CastmosColors.Surface, CastmosColors.FieldBorder, RoundedCornerShape(20.dp))
             .clickable(role = Role.Button, onClickLabel = "Search", onClick = onClick)
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,

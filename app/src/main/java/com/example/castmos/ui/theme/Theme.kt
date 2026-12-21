@@ -18,6 +18,7 @@ private val CastmosColorScheme = darkColorScheme(
     surfaceVariant = CastmosColors.RaisedSurface,
     onSurfaceVariant = CastmosColors.TextSecondary,
     outline = CastmosColors.SurfaceBorder,
+    error = CastmosColors.Error,
 )
 
 @Composable

@@ -2,6 +2,8 @@ package com.example.castmos.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,20 +62,20 @@ fun ProfileScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
         Spacer(Modifier.height(18.dp))
         SectionHeader("Library")
         Spacer(Modifier.height(4.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             LibraryCard(
                 count = vm.library.likedEpisodeIds.size,
                 label = "Liked episodes",
                 icon = CastmosIcons.Episodes,
                 onClick = { vm.navigate(Screen.LikedEpisodes) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             LibraryCard(
                 count = vm.library.likedShowIds.size,
                 label = "Liked shows",
                 icon = CastmosIcons.Shows,
                 onClick = { vm.navigate(Screen.LikedShows) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
             )
         }
 
@@ -85,10 +87,10 @@ fun ProfileScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
         Spacer(Modifier.height(14.dp))
         Text("Lifetime totals", style = CastmosType.Title, color = CastmosColors.TextPrimary, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MetricTile("14", "Shows completed", Modifier.weight(1f))
-            MetricTile("8", "Active shows", Modifier.weight(1f))
-            MetricTile("386", "Episodes played", Modifier.weight(1f))
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MetricTile("14", "Shows completed", Modifier.weight(1f).fillMaxHeight())
+            MetricTile("8", "Active shows", Modifier.weight(1f).fillMaxHeight())
+            MetricTile("386", "Episodes played", Modifier.weight(1f).fillMaxHeight())
         }
         Spacer(Modifier.height(12.dp))
     }
