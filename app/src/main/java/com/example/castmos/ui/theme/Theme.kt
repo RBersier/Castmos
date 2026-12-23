@@ -4,7 +4,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
-/** Castmos n'existe qu'en thème sombre « Deep Space », comme dans le prototype. */
+/**
+ * Castmos n'existe qu'en thème sombre « Deep Space », comme dans le prototype.
+ * Les rôles Material 3 portent les couleurs de marque ; les écrans les lisent via
+ * `MaterialTheme.colorScheme`. Les teintes sans rôle M3 (graphique, états « actif »,
+ * décor…) restent dans [CastmosColors], comme palette étendue.
+ */
 private val CastmosColorScheme = darkColorScheme(
     primary = CastmosColors.Primary,
     onPrimary = CastmosColors.OnPrimary,
@@ -18,6 +23,9 @@ private val CastmosColorScheme = darkColorScheme(
     surfaceVariant = CastmosColors.RaisedSurface,
     onSurfaceVariant = CastmosColors.TextSecondary,
     outline = CastmosColors.SurfaceBorder,
+    outlineVariant = CastmosColors.SurfaceBorderSoft,
+    error = CastmosColors.Error,
+    scrim = CastmosColors.Scrim,
 )
 
 @Composable

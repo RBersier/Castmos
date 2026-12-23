@@ -8,6 +8,7 @@ sealed class Screen(val tab: Tab) {
     data object Home : Screen(Tab.Home)
     data object Search : Screen(Tab.Search)
     data object Profile : Screen(Tab.Profile)
+    data object ContinueListening : Screen(Tab.Home)
     data object Trending : Screen(Tab.Search)
     data object BrowseCategories : Screen(Tab.Search)
     data object LikedEpisodes : Screen(Tab.Profile)

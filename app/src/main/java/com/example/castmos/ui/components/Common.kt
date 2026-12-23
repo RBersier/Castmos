@@ -1,6 +1,19 @@
 package com.example.castmos.ui.components
 
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Badge
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,30 +57,55 @@ fun Modifier.cardSurface(
     .background(background, shape)
     .border(borderWidth, border, shape)
 
-/** Barre de progression arrondie (lecteur, reprise d'écoute). */
+/**
+ * Carte de l'application : `Card` Material 3 avec la couleur de fond, le contour et la forme
+ * de Castmos. Cliquable si [onClick] est donné ([onClickLabel] est annoncé par TalkBack).
+ */
+@Composable
+fun CastmosCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(16.dp),
+    background: Color = MaterialTheme.colorScheme.surface,
+    border: Color = MaterialTheme.colorScheme.outlineVariant,
+    onClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = CardDefaults.cardColors(containerColor = background, contentColor = MaterialTheme.colorScheme.onSurface)
+    val stroke = BorderStroke(1.dp, border)
+    if (onClick == null) {
+        Card(modifier = modifier, shape = shape, colors = colors, border = stroke, content = content)
+    } else {
+        val action = onClick
+        Card(
+            onClick = onClick,
+            modifier = modifier.semantics { if (onClickLabel != null) onClick(label = onClickLabel) { action(); true } },
+            shape = shape,
+            colors = colors,
+            border = stroke,
+            content = content,
+        )
+    }
+}
+
+/** Barre de progression arrondie (lecteur, reprise d'écoute) : `LinearProgressIndicator` Material 3. */
 @Composable
 fun ProgressLine(
     fraction: Float,
     modifier: Modifier = Modifier,
     height: Dp = 4.dp,
     track: Color = CastmosColors.ProgressTrack,
-    fill: Color = CastmosColors.Primary,
+    fill: Color = MaterialTheme.colorScheme.primary,
 ) {
-    val shape = RoundedCornerShape(height / 2)
-    Box(
-        modifier
-            .height(height)
-            .clip(shape)
-            .background(track),
-    ) {
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .clip(shape)
-                .background(fill),
-        )
-    }
+    LinearProgressIndicator(
+        progress = { fraction.coerceIn(0f, 1f) },
+        modifier = modifier.height(height),
+        color = fill,
+        trackColor = track,
+        strokeCap = StrokeCap.Round,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+    )
 }
 
 /** Titre de section (22 sp, gras) avec lien « See more » optionnel. */
@@ -84,7 +122,7 @@ fun SectionHeader(
         Text(
             text = title,
             style = CastmosType.Heading,
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .weight(1f)
                 .semantics { heading() },
@@ -93,19 +131,19 @@ fun SectionHeader(
     }
 }
 
+/** Lien « See more » des sections : `TextButton` Material 3. */
 @Composable
 fun SeeMoreButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    TextButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.tertiary),
+        contentPadding = PaddingValues(horizontal = 4.dp),
     ) {
-        Text("See more", style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.Lavender)
-        Icon(CastmosIcons.ArrowRight, contentDescription = null, tint = CastmosColors.Lavender, modifier = Modifier.size(width = 16.dp, height = 12.dp))
+        Text("See more", style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold))
+        Spacer(Modifier.width(6.dp))
+        Icon(CastmosIcons.ArrowRight, contentDescription = null, modifier = Modifier.size(width = 16.dp, height = 12.dp))
     }
 }
 
@@ -132,33 +170,30 @@ fun PageHeader(
         Text(
             title,
             style = CastmosType.TitleLarge,
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { heading() },
         )
     }
 }
 
-/** Pastille « New » des nouveaux épisodes. */
+/** Pastille « New » des nouveaux épisodes : `Badge` Material 3. */
 @Composable
 fun NewBadge(modifier: Modifier = Modifier) {
-    Text(
-        text = "New",
-        style = CastmosType.Caption.copy(fontWeight = FontWeight.Bold),
-        color = CastmosColors.Primary,
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(CastmosColors.ActiveSurface)
-            .padding(horizontal = 10.dp, vertical = 1.dp),
-    )
+    Badge(
+        modifier = modifier,
+        containerColor = CastmosColors.ButtonSecondary,
+        contentColor = MaterialTheme.colorScheme.tertiary,
+    ) {
+        Text(
+            text = "New",
+            style = CastmosType.Caption.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+        )
+    }
 }
 
-/** Fine ligne de séparation. */
+/** Fine ligne de séparation : `HorizontalDivider` Material 3. */
 @Composable
 fun Divider(modifier: Modifier = Modifier, color: Color = CastmosColors.Divider) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(color),
-    )
+    HorizontalDivider(modifier.fillMaxWidth(), thickness = 1.dp, color = color)
 }

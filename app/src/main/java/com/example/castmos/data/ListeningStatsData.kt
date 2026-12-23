@@ -8,7 +8,7 @@ object ListeningStatsData {
             periodName = "All time",
             dates = "2024–2026",
             total = "286 h 15 min",
-            axisTicks = listOf("150h", "75h", "0"),
+            axisTicks = listOf("150 h", "75 h", "0"),
             maxMinutes = 150 * 60,
             bars = listOf(ChartBar("2024", 3365), ChartBar("2025", 5010), ChartBar("2026", 8800)),
         )
@@ -16,7 +16,7 @@ object ListeningStatsData {
             periodName = "Last 12 months",
             dates = "Dec 2025–Nov 2026",
             total = "153 h 20 min",
-            axisTicks = listOf("32h", "16h", "0"),
+            axisTicks = listOf("32 h", "16 h", "0"),
             maxMinutes = 32 * 60,
             bars = listOf(
                 ChartBar("Dec", 1040), ChartBar("Feb", 1520), ChartBar("Apr", 1430),
@@ -27,7 +27,7 @@ object ListeningStatsData {
             periodName = "Last 30 days",
             dates = "Oct 27–Nov 25",
             total = "18 h 46 min",
-            axisTicks = listOf("6h", "3h", "0"),
+            axisTicks = listOf("6 h", "3 h", "0"),
             maxMinutes = 6 * 60,
             bars = listOf(
                 ChartBar("Oct 27", 234), ChartBar("Nov 2", 198), ChartBar("Nov 8", 256),
@@ -38,7 +38,7 @@ object ListeningStatsData {
             periodName = "Last 7 days",
             dates = "Nov 19–25",
             total = "4 h 32 min",
-            axisTicks = listOf("60m", "30m", "0"),
+            axisTicks = listOf("60 min", "30 min", "0"),
             maxMinutes = 60,
             bars = listOf(
                 ChartBar("Thu", 32), ChartBar("Fri", 44), ChartBar("Sat", 28), ChartBar("Sun", 58),
@@ -49,7 +49,7 @@ object ListeningStatsData {
             periodName = "Last 24 hours",
             dates = "Nov 25",
             total = "38 min",
-            axisTicks = listOf("20m", "10m", "0"),
+            axisTicks = listOf("20 min", "10 min", "0"),
             maxMinutes = 20,
             bars = listOf(
                 ChartBar("12 AM", 7), ChartBar("4 AM", 0), ChartBar("8 AM", 0),

@@ -1,6 +1,11 @@
 package com.example.castmos.ui.overlays
 
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Slider
 import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -75,7 +80,7 @@ fun NowPlayingOverlay(vm: CastmosViewModel) {
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
-                    .clickable(onClickLabel = "Open episode details") {
+                    .clickable(role = Role.Button, onClickLabel = "Open episode details") {
                         vm.replaceOverlay(Overlay.EpisodeDetails(episode.id))
                     },
                 verticalAlignment = Alignment.CenterVertically,
@@ -86,7 +91,7 @@ fun NowPlayingOverlay(vm: CastmosViewModel) {
                     Text(
                         episode.title,
                         style = CastmosType.Subtitle.copy(lineHeight = CastmosType.Subtitle.fontSize * 1.3f),
-                        color = CastmosColors.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -96,7 +101,7 @@ fun NowPlayingOverlay(vm: CastmosViewModel) {
                     Text(
                         show.title,
                         style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = CastmosColors.Lavender,
+                        color = MaterialTheme.colorScheme.tertiary,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -114,16 +119,16 @@ fun NowPlayingOverlay(vm: CastmosViewModel) {
         Text(
             text = queueLabel(vm),
             style = CastmosType.Caption.copy(fontWeight = if (player.scope == QueueScope.Liked) FontWeight.SemiBold else FontWeight.Normal),
-            color = if (player.scope == QueueScope.Liked) CastmosColors.Lavender else CastmosColors.TextSecondary,
+            color = if (player.scope == QueueScope.Liked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .panelPadding()
                 .padding(top = 19.dp),
         )
         SeekBar(player, Modifier.panelPadding().padding(top = 6.dp))
         Row(Modifier.panelPadding().fillMaxWidth()) {
-            Text(formatTime(player.positionSeconds), style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextSecondary)
+            Text(formatTime(player.positionSeconds), style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
-            Text(formatTime(episode.durationSeconds), style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextSecondary)
+            Text(formatTime(episode.durationSeconds), style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         // Commandes de lecture.
@@ -173,8 +178,8 @@ fun NowPlayingOverlay(vm: CastmosViewModel) {
                 .padding(top = 21.dp)
                 .fillMaxWidth(),
             trailing = {
-                Text(show.title, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.Lavender, maxLines = 1)
-                Icon(CastmosIcons.Chevron, null, tint = CastmosColors.Lavender, modifier = Modifier.size(10.dp))
+                Text(show.title, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.tertiary, maxLines = 1)
+                Icon(CastmosIcons.Chevron, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(10.dp))
             },
         )
         Row(
@@ -197,45 +202,42 @@ private fun queueLabel(vm: CastmosViewModel): String {
     else "Liked episodes · ${vm.library.likedEpisodeIds.size} saved"
 }
 
-/** Barre de progression interactive : toucher ou glisser pour se déplacer dans l'épisode. */
+/**
+ * Barre de progression interactive : `Slider` Material 3 (toucher ou glisser pour se déplacer
+ * dans l'épisode), dessiné comme une fine ligne de progression, sans poignée.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SeekBar(player: PlayerState, modifier: Modifier = Modifier) {
-    Box(
-        modifier
+    Slider(
+        value = player.progressFraction,
+        onValueChange = player::seekTo,
+        modifier = modifier
             .fillMaxWidth()
             .height(28.dp)
-            .pointerInput(player) {
-                detectTapGestures { offset -> player.seekTo(offset.x / size.width) }
-            }
-            .pointerInput(player) {
-                detectHorizontalDragGestures { change, _ -> player.seekTo(change.position.x / size.width) }
-            }
-            .semantics {
-                contentDescription = "Listening progress"
-                progressBarRangeInfo = ProgressBarRangeInfo(player.progressFraction, 0f..1f)
-                setProgress { value -> player.seekTo(value); true }
-            },
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        ProgressLine(player.progressFraction, Modifier.fillMaxWidth(), height = 4.dp, track = androidx.compose.ui.graphics.Color(0xFF51405F))
-    }
+            .semantics { contentDescription = "Listening progress" },
+        thumb = { Spacer(Modifier.size(0.dp)) },
+        track = {
+            ProgressLine(player.progressFraction, Modifier.fillMaxWidth(), height = 4.dp, track = CastmosColors.SeekTrack)
+        },
+    )
 }
 
+/** Gros bouton lecture/pause : `FilledIconButton` Material 3. */
 @Composable
 private fun PlayPauseButton(player: PlayerState) {
-    Box(
-        Modifier
-            .size(64.dp)
-            .clip(CircleShape)
-            .background(CastmosColors.Primary)
-            .clickable(role = Role.Button, onClick = player::togglePlayPause)
-            .semantics { contentDescription = if (player.isPlaying) "Pause" else "Play" },
-        contentAlignment = Alignment.Center,
+    FilledIconButton(
+        onClick = player::togglePlayPause,
+        modifier = Modifier.size(64.dp),
+        shape = CircleShape,
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.background,
+        ),
     ) {
         Icon(
             if (player.isPlaying) CastmosIcons.LargePause else CastmosIcons.LargePlay,
-            contentDescription = null,
-            tint = CastmosColors.Canvas,
+            contentDescription = if (player.isPlaying) "Pause" else "Play",
             modifier = Modifier
                 .size(24.dp)
                 .offset(x = if (player.isPlaying) 0.dp else 2.dp),
@@ -250,7 +252,7 @@ private fun TransportWithCaption(caption: String, active: Boolean, button: @Comp
         Text(
             caption,
             style = CastmosType.Caption.copy(fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal),
-            color = if (active) CastmosColors.Primary else CastmosColors.TextSecondary,
+            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -261,11 +263,11 @@ private fun RepeatOneBadge(modifier: Modifier = Modifier) {
         modifier
             .size(17.dp)
             .clip(CircleShape)
-            .background(CastmosColors.Primary)
+            .background(MaterialTheme.colorScheme.primary)
             .border(1.dp, CastmosColors.OverlaySurface, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text("1", style = CastmosType.Caption.copy(fontWeight = FontWeight.Bold), color = androidx.compose.ui.graphics.Color(0xFF211708))
+        Text("1", style = CastmosType.Caption.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onPrimary)
     }
 }
 

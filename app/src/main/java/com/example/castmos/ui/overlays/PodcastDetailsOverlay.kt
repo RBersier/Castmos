@@ -1,6 +1,7 @@
 package com.example.castmos.ui.overlays
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -32,12 +33,12 @@ fun PodcastDetailsOverlay(vm: CastmosViewModel, showId: String) {
     val player = vm.player
     val latestPlaying = player.isPlaying && player.currentEpisodeId == latest.id
 
-    OverlayPanel(title = show.title, background = Color(0xFF171321), border = Color(0xFF3C3154)) {
+    OverlayPanel(title = show.title, background = CastmosColors.OverlaySurface, border = CastmosColors.SubtleBorder) {
         Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Podcast",
                 style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-                color = CastmosColors.Lavender,
+                color = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.weight(1f),
             )
             CloseButton(onClick = vm::closeOverlays)
@@ -46,8 +47,8 @@ fun PodcastDetailsOverlay(vm: CastmosViewModel, showId: String) {
             ShowCover(show, size = 52.dp, cornerRadius = 8.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(show.title, style = CastmosType.Subtitle, color = CastmosColors.TextPrimary)
-                Text(show.category, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.Medium), color = CastmosColors.Lavender)
+                Text(show.title, style = CastmosType.Subtitle, color = MaterialTheme.colorScheme.onSurface)
+                Text(show.category, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.tertiary)
             }
             LikeButton(
                 liked = vm.library.isShowLiked(showId),
@@ -61,11 +62,11 @@ fun PodcastDetailsOverlay(vm: CastmosViewModel, showId: String) {
             color = CastmosColors.TextMuted,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
         )
-        Divider(Modifier.padding(horizontal = 20.dp).padding(top = 18.dp), color = Color(0xFF3C3154))
+        Divider(Modifier.padding(horizontal = 20.dp).padding(top = 18.dp), color = CastmosColors.SubtleBorder)
         Row(Modifier.padding(start = 20.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Latest episode", style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.Lavender)
-                Text(latest.title, style = CastmosType.Title, color = CastmosColors.TextPrimary, modifier = Modifier.padding(top = 6.dp))
+                Text("Latest episode", style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.tertiary)
+                Text(latest.title, style = CastmosType.Title, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 6.dp))
                 Text("${latest.durationMinutes} min", style = CastmosType.BodySmall, color = CastmosColors.TextMuted, modifier = Modifier.padding(top = 6.dp))
             }
             PlayButton(

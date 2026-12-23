@@ -1,6 +1,7 @@
 package com.example.castmos.ui.overlays
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,19 +49,19 @@ fun EpisodeDetailsOverlay(vm: CastmosViewModel, episodeId: Int) {
             ShowCover(show, size = 64.dp, cornerRadius = 12.dp)
             Spacer(Modifier.width(16.dp))
             Column {
-                Text(episode.title, style = CastmosType.Subtitle, color = CastmosColors.TextPrimary)
+                Text(episode.title, style = CastmosType.Subtitle, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "${show.title} · ${episode.durationMinutes} min",
                     style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = CastmosColors.Lavender,
+                    color = MaterialTheme.colorScheme.tertiary,
                 )
             }
         }
         Text(
             episode.summary ?: show.summary,
             style = CastmosType.Body,
-            color = CastmosColors.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .panelPadding()
                 .padding(top = 16.dp),
@@ -81,7 +82,7 @@ fun EpisodeDetailsOverlay(vm: CastmosViewModel, episodeId: Int) {
                 Text(
                     if (started) "${player.remainingMinutes(episodeId)} min left" else "${episode.durationMinutes} min",
                     style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = CastmosColors.OnPrimary,
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
             },
         )
@@ -90,7 +91,7 @@ fun EpisodeDetailsOverlay(vm: CastmosViewModel, episodeId: Int) {
         Text(
             "Episode actions",
             style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold),
-            color = CastmosColors.Lavender,
+            color = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier
                 .panelPadding()
                 .padding(top = 14.dp, bottom = 12.dp),
@@ -107,7 +108,7 @@ fun EpisodeDetailsOverlay(vm: CastmosViewModel, episodeId: Int) {
         Text(
             show.title,
             style = CastmosType.Subtitle,
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .panelPadding()
                 .padding(top = 18.dp),
@@ -115,7 +116,7 @@ fun EpisodeDetailsOverlay(vm: CastmosViewModel, episodeId: Int) {
         Text(
             show.category,
             style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-            color = CastmosColors.Lavender,
+            color = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier
                 .panelPadding()
                 .padding(top = 6.dp),
@@ -123,7 +124,7 @@ fun EpisodeDetailsOverlay(vm: CastmosViewModel, episodeId: Int) {
         Text(
             show.summary,
             style = CastmosType.Body,
-            color = CastmosColors.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .panelPadding()
                 .padding(top = 8.dp, bottom = 12.dp),

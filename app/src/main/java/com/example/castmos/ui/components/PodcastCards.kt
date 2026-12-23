@@ -1,6 +1,7 @@
 package com.example.castmos.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -37,16 +40,12 @@ import com.example.castmos.ui.theme.CastmosType
 @Composable
 fun FeedCard(show: Show, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
-    Box(
-        modifier = modifier
-            .height(108.dp)
-            .cardSurface(Color(0xFF1B172A), Color(0xFF362E48), shape)
-            .clickable(onClickLabel = "Open ${show.title} details", onClick = onClick),
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
+    CastmosCard(modifier, shape, onClick = onClick, onClickLabel = "Open ${show.title} details") {
+    Box(Modifier.fillMaxWidth().heightIn(min = 108.dp)) {
+        Canvas(Modifier.matchParentSize()) {
             // Traînée orbitale décorative en haut à droite.
             drawArc(
-                color = Color(0xFF534770),
+                color = CastmosColors.DecorArc,
                 startAngle = 200f,
                 sweepAngle = 120f,
                 useCenter = false,
@@ -58,24 +57,25 @@ fun FeedCard(show: Show, onClick: () -> Unit, modifier: Modifier = Modifier) {
         Icon(
             CastmosIcons.ArrowUpRight,
             contentDescription = null,
-            tint = CastmosColors.TextSecondary,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 14.dp, end = 16.dp)
                 .size(12.dp),
         )
-        Column(Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp)) {
+        Column(Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 8.dp)) {
             ShowCover(show, size = 52.dp, cornerRadius = 8.dp)
             Spacer(Modifier.height(3.dp))
             Text(
                 show.title,
                 style = CastmosType.Body.copy(fontWeight = FontWeight.Bold),
-                color = CastmosColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(show.category, style = CastmosType.Label, color = CastmosColors.TextSecondary)
+            Text(show.category, style = CastmosType.Label, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
     }
 }
 
@@ -88,22 +88,19 @@ fun TrendingTile(
     coverSize: Dp = 68.dp,
 ) {
     val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier = modifier
-            .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorder, shape)
-            .clickable(onClickLabel = "Open ${show.title}", onClick = onClick)
-            .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp),
-    ) {
+    CastmosCard(modifier, shape, border = MaterialTheme.colorScheme.outline, onClick = onClick, onClickLabel = "Open ${show.title}") {
+    Column(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp)) {
         ShowCover(show, size = coverSize, cornerRadius = 12.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(6.dp))
         Text(
             show.title,
             style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(show.category, style = CastmosType.Label, color = CastmosColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(show.category, style = CastmosType.Label, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
     }
 }
 
@@ -116,13 +113,9 @@ fun CategoryTile(
     height: Dp = 72.dp,
 ) {
     val shape = RoundedCornerShape(16.dp)
-    Box(
-        modifier = modifier
-            .height(height)
-            .cardSurface(category.background, category.border, shape)
-            .clickable(onClickLabel = "Open ${category.name}", onClick = onClick),
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
+    CastmosCard(modifier, shape, category.background, category.border, onClick = onClick, onClickLabel = "Open ${category.name}") {
+    Box(Modifier.fillMaxWidth().heightIn(min = height)) {
+        Canvas(Modifier.matchParentSize()) {
             val haloWidth = 68.dp.toPx()
             val left = size.width - 54.dp.toPx()
             drawOval(category.halo, topLeft = Offset(left, -6.dp.toPx()), size = Size(haloWidth, size.height + 12.dp.toPx()))
@@ -146,11 +139,12 @@ fun CategoryTile(
         Text(
             category.name,
             style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold),
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = 12.dp, end = 60.dp),
+                .padding(start = 12.dp, end = 60.dp, top = 8.dp, bottom = 8.dp),
         )
+    }
     }
 }
 
@@ -161,34 +155,35 @@ fun LikedShowRow(
     replayTitle: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showCategory: Boolean = true,
 ) {
     val shape = RoundedCornerShape(16.dp)
+    CastmosCard(modifier.fillMaxWidth(), shape, border = CastmosColors.OverlayBorder, onClick = onClick, onClickLabel = "Open liked episodes from ${show.title}") {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 80.dp)
-            .cardSurface(CastmosColors.Surface, Color(0xFF433354), shape)
-            .clickable(onClickLabel = "Open liked episodes from ${show.title}", onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ShowCover(show, size = 44.dp, cornerRadius = 8.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(show.title, style = CastmosType.Title, color = CastmosColors.TextPrimary)
-            Text(show.category, style = CastmosType.Label, color = CastmosColors.Lavender)
+            Text(show.title, style = CastmosType.Title, color = MaterialTheme.colorScheme.onSurface)
+            if (showCategory) Text(show.category, style = CastmosType.Label, color = MaterialTheme.colorScheme.tertiary)
             if (replayTitle != null) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Replay · $replayTitle",
                     style = CastmosType.Label,
-                    color = CastmosColors.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
-        Icon(CastmosIcons.Chevron, null, tint = CastmosColors.TextSecondary, modifier = Modifier.size(12.dp))
+        Icon(CastmosIcons.Chevron, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
+    }
     }
 }
 
@@ -202,48 +197,47 @@ fun LibraryCard(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(20.dp)
-    Column(
-        modifier = modifier
-            .height(100.dp)
-            .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorderSoft, shape)
-            .clickable(onClickLabel = "Open $label", onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
+    CastmosCard(modifier.heightIn(min = 76.dp), shape, onClick = onClick, onClickLabel = "Open $label") {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        // Icône et nombre sur la même ligne, libellé dessous.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
                     .size(30.dp)
-                    .cardSurface(Color(0xFF332249), Color(0xFF332249), RoundedCornerShape(12.dp)),
+                    .cardSurface(CastmosColors.ButtonSecondary, CastmosColors.ButtonSecondary, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, null, tint = CastmosColors.Lavender, modifier = Modifier.size(17.dp))
+                Icon(icon, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(17.dp))
             }
-            Spacer(Modifier.weight(1f))
-            Icon(CastmosIcons.ChevronSmall, null, tint = CastmosColors.TextSecondary, modifier = Modifier.size(8.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(count.toString(), style = CastmosType.Heading, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Icon(CastmosIcons.ChevronSmall, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(8.dp))
         }
-        Spacer(Modifier.height(2.dp))
-        Text(count.toString(), style = CastmosType.Heading, color = CastmosColors.TextPrimary)
-        Text(label, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextSecondary)
+        Spacer(Modifier.height(4.dp))
+        Text(label, style = CastmosType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
     }
 }
 
 /** Petit compteur des totaux de profil (« Lifetime totals »). */
 @Composable
 fun MetricTile(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .height(64.dp)
-            .cardSurface(Color(0xFF151021), CastmosColors.SurfaceBorderSoft, RoundedCornerShape(12.dp))
-            .padding(8.dp),
+    CastmosCard(
+        // Chiffre et libellé lus ensemble par TalkBack (« 14, Shows completed »).
+        modifier.heightIn(min = 64.dp).semantics(mergeDescendants = true) {},
+        RoundedCornerShape(12.dp),
+        CastmosColors.OverlaySurface,
     ) {
-        Text(value, style = CastmosType.Heading, color = CastmosColors.TextPrimary)
+    Column(Modifier.fillMaxWidth().padding(8.dp)) {
+        Text(value, style = CastmosType.Heading, color = MaterialTheme.colorScheme.onSurface)
         Text(
             label,
             style = CastmosType.Caption.copy(fontWeight = FontWeight.SemiBold),
-            color = CastmosColors.TextSecondary,
-            maxLines = 1,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+    }
     }
 }
 

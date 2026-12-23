@@ -1,6 +1,7 @@
 package com.example.castmos.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.castmos.data.Show
 import com.example.castmos.ui.icons.CastmosIcons
+import com.example.castmos.ui.theme.CastmosColors
 
 /**
  * Pochette d'un podcast : dégradé, halo orbital discret, étoile et pictogramme du podcast,
@@ -72,11 +74,11 @@ fun GenericCover(size: Dp, modifier: Modifier = Modifier) {
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(Color(0xFF2B2039))
-            .border(1.dp, Color(0xFF534265), shape),
+            .background(CastmosColors.HighlightSurface)
+            .border(1.dp, CastmosColors.CoverBorder, shape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(CastmosIcons.AudioSignal, null, tint = Color(0xFFC9AFFB), modifier = Modifier.size(size * 0.5f))
+        Icon(CastmosIcons.AudioSignal, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(size * 0.5f))
     }
 }
 
@@ -86,8 +88,8 @@ fun GlyphTile(
     glyph: androidx.compose.ui.graphics.vector.ImageVector,
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
-    background: Color = Color(0xFF342247),
-    tint: Color = Color(0xFFC9AFFB),
+    background: Color = CastmosColors.ButtonSecondary,
+    tint: Color = MaterialTheme.colorScheme.tertiary,
 ) {
     Box(
         modifier = modifier

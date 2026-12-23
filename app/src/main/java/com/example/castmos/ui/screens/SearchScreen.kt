@@ -1,6 +1,10 @@
 package com.example.castmos.ui.screens
 
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,7 +59,7 @@ fun SearchScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
             .padding(horizontal = 24.dp),
     ) {
         Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            Text("Search", style = CastmosType.Display, color = CastmosColors.TextPrimary, modifier = Modifier.semantics { heading() })
+            Text("Search", style = CastmosType.Display, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
             Constellation(Modifier.align(Alignment.CenterEnd))
         }
         Spacer(Modifier.height(12.dp))
@@ -88,18 +93,26 @@ fun SearchScreen(vm: CastmosViewModel, contentPadding: PaddingValues) {
 /** Champ de recherche au repos : un appui ouvre le panneau de saisie. */
 @Composable
 private fun SearchFieldButton(placeholder: String, onClick: () -> Unit) {
-    Row(
+    // `Surface` Material 3 cliquable, dessinée comme un champ de saisie.
+    Surface(
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp)
-            .cardSurface(CastmosColors.Surface, CastmosColors.SurfaceBorder, RoundedCornerShape(20.dp))
-            .clickable(role = Role.Button, onClickLabel = "Search", onClick = onClick)
-            .padding(horizontal = 18.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .semantics { onClick(label = "Search") { onClick(); true } },
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, CastmosColors.FieldBorder),
     ) {
-        Icon(CastmosIcons.Magnifier, contentDescription = null, tint = CastmosColors.Lavender, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(13.dp))
-        Text(placeholder, style = CastmosType.Title.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = CastmosColors.TextSecondary)
+        Row(
+            modifier = Modifier
+                .heightIn(min = 50.dp)
+                .padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(CastmosIcons.Magnifier, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(13.dp))
+            Text(placeholder, style = CastmosType.Title.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -108,7 +121,7 @@ private fun SearchFieldButton(placeholder: String, onClick: () -> Unit) {
 private fun Constellation(modifier: Modifier = Modifier) {
     Canvas(modifier.size(width = 70.dp, height = 30.dp)) {
         drawArc(
-            color = Color(0xFF553C72),
+            color = CastmosColors.DecorArc,
             startAngle = 190f,
             sweepAngle = 140f,
             useCenter = false,
@@ -118,8 +131,8 @@ private fun Constellation(modifier: Modifier = Modifier) {
         )
         val star = Offset(size.width - 16.dp.toPx(), 6.dp.toPx())
         val r = 6.dp.toPx()
-        drawLine(Color(0xFFA783DE), star.copy(y = star.y - r), star.copy(y = star.y + r), 1.1.dp.toPx())
-        drawLine(Color(0xFFA783DE), star.copy(x = star.x - r), star.copy(x = star.x + r), 1.1.dp.toPx())
-        drawCircle(Color(0xFF705195), 1.5.dp.toPx(), Offset(size.width - 2.dp.toPx(), size.height - 4.dp.toPx()))
+        drawLine(CastmosColors.DecorStar, star.copy(y = star.y - r), star.copy(y = star.y + r), 1.1.dp.toPx())
+        drawLine(CastmosColors.DecorStar, star.copy(x = star.x - r), star.copy(x = star.x + r), 1.1.dp.toPx())
+        drawCircle(CastmosColors.DecorDot, 1.5.dp.toPx(), Offset(size.width - 2.dp.toPx(), size.height - 4.dp.toPx()))
     }
 }

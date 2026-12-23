@@ -1,6 +1,10 @@
 package com.example.castmos.ui.overlays
 
+import androidx.compose.ui.semantics.role
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +53,7 @@ import com.example.castmos.ui.icons.CastmosIcons
 import com.example.castmos.ui.theme.CastmosColors
 import com.example.castmos.ui.theme.CastmosType
 
-private val PlaybackBorder = Color(0xFF423451)
+private val PlaybackBorder = CastmosColors.OverlayBorder
 
 /** File d'attente : épisode en cours puis les cinq suivants (selon shuffle / repeat). */
 @Composable
@@ -67,7 +71,7 @@ fun UpNextOverlay(vm: CastmosViewModel) {
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(player.queueTitle, style = CastmosType.Title.copy(fontWeight = FontWeight.Bold), color = CastmosColors.TextPrimary, modifier = Modifier.weight(1f))
+            Text(player.queueTitle, style = CastmosType.Title.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             Text(
                 when (upNext.size) {
                     0 -> "No episodes queued"
@@ -75,7 +79,7 @@ fun UpNextOverlay(vm: CastmosViewModel) {
                     else -> "${upNext.size} episodes queued"
                 },
                 style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold),
-                color = CastmosColors.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Divider(Modifier.padding(horizontal = 24.dp).padding(top = 8.dp), color = PlaybackBorder)
@@ -83,7 +87,7 @@ fun UpNextOverlay(vm: CastmosViewModel) {
         Text(
             "Now playing",
             style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold),
-            color = CastmosColors.Lavender,
+            color = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp),
         )
         PanelRow(
@@ -106,13 +110,13 @@ fun UpNextOverlay(vm: CastmosViewModel) {
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = 64.dp)
-                        .cardSurface(Color(0xFF1D162A), PlaybackBorder, RoundedCornerShape(12.dp))
+                        .cardSurface(MaterialTheme.colorScheme.surface, PlaybackBorder, RoundedCornerShape(12.dp))
                         .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(CastmosIcons.EmptyTray, null, tint = CastmosColors.TextSecondary, modifier = Modifier.size(18.dp))
+                    Icon(CastmosIcons.EmptyTray, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(14.dp))
-                    Text("No episodes queued", style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold), color = CastmosColors.TextPrimary)
+                    Text("No episodes queued", style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
                 }
             }
             upNext.forEachIndexed { index, episode ->
@@ -125,12 +129,12 @@ fun UpNextOverlay(vm: CastmosViewModel) {
                         Text(
                             "%02d".format(index + 1),
                             style = CastmosType.Label.copy(fontWeight = FontWeight.SemiBold),
-                            color = CastmosColors.Lavender,
+                            color = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.width(24.dp),
                         )
                     },
                     trailingIcon = CastmosIcons.PlaySmall,
-                    trailingTint = CastmosColors.Lavender,
+                    trailingTint = MaterialTheme.colorScheme.tertiary,
                 )
             }
         }
@@ -147,7 +151,7 @@ private enum class ShareDestination(val label: String, val icon: ImageVector, va
 fun ShareOverlay(vm: CastmosViewModel) {
     val player = vm.player
     var destination by rememberSaveable { mutableStateOf<ShareDestination?>(null) }
-    val border = Color(0xFF443458)
+    val border = CastmosColors.OverlayBorder
 
     OverlayPanel(title = "Share episode", border = border) {
         OverlayHeader("Share episode", onBack = vm::popOverlay)
@@ -156,23 +160,23 @@ fun ShareOverlay(vm: CastmosViewModel) {
             Modifier
                 .padding(start = 24.dp, end = 24.dp, top = 16.dp)
                 .fillMaxWidth()
-                .cardSurface(CastmosColors.Surface, border, RoundedCornerShape(16.dp))
+                .cardSurface(MaterialTheme.colorScheme.surface, border, RoundedCornerShape(16.dp))
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GenericCover(size = 60.dp)
             Spacer(Modifier.width(14.dp))
             Column {
-                Text(player.currentEpisode.title, style = CastmosType.Title, color = CastmosColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(player.currentEpisode.title, style = CastmosType.Title, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
-                Text(player.currentShow.title, style = CastmosType.BodySmall, color = CastmosColors.TextSecondary)
+                Text(player.currentShow.title, style = CastmosType.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
         Text(
             "Choose a destination",
             style = CastmosType.Subtitle.copy(fontWeight = FontWeight.SemiBold),
-            color = CastmosColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 8.dp),
         )
         Row(
@@ -184,24 +188,27 @@ fun ShareOverlay(vm: CastmosViewModel) {
         ) {
             ShareDestination.entries.forEach { option ->
                 val selected = destination == option
-                Row(
-                    Modifier
+                // `Surface` Material 3 sélectionnable (bouton radio dans le groupe des destinations).
+                Surface(
+                    selected = selected,
+                    onClick = { destination = option },
+                    modifier = Modifier
                         .weight(1f)
                         .height(64.dp)
-                        .cardSurface(
-                            background = if (selected) Color(0xFF2D2512) else CastmosColors.Surface,
-                            border = if (selected) CastmosColors.Primary else border,
-                            shape = RoundedCornerShape(16.dp),
-                        )
-                        .selectable(selected = selected, role = Role.RadioButton, onClick = { destination = option })
-                        .padding(horizontal = 14.dp),
+                        .semantics { role = Role.RadioButton },
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (selected) CastmosColors.ShareSelectedSurface else MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else border),
+                ) {
+                Row(
+                    Modifier.padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(option.icon, null, tint = if (selected) CastmosColors.Primary else CastmosColors.Lavender, modifier = Modifier.size(19.dp))
+                    Icon(option.icon, null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(19.dp))
                     Text(
                         option.label,
                         style = CastmosType.Body.copy(fontWeight = FontWeight.SemiBold),
-                        color = CastmosColors.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .padding(start = 12.dp)
                             .weight(1f),
@@ -211,12 +218,13 @@ fun ShareOverlay(vm: CastmosViewModel) {
                             Modifier
                                 .size(20.dp)
                                 .clip(CircleShape)
-                                .background(CastmosColors.Primary),
+                                .background(MaterialTheme.colorScheme.primary),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(CastmosIcons.Check, null, tint = CastmosColors.OnPrimary, modifier = Modifier.size(10.dp))
+                            Icon(CastmosIcons.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(10.dp))
                         }
                     }
+                }
                 }
             }
         }
@@ -226,7 +234,7 @@ fun ShareOverlay(vm: CastmosViewModel) {
                 .padding(start = 24.dp, end = 24.dp, top = 16.dp)
                 .fillMaxWidth()
                 .heightIn(min = 88.dp)
-                .cardSurface(Color(0xFF100C19), border, RoundedCornerShape(16.dp))
+                .cardSurface(CastmosColors.Dock, border, RoundedCornerShape(16.dp))
                 .semantics { liveRegion = LiveRegionMode.Polite },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -236,15 +244,15 @@ fun ShareOverlay(vm: CastmosViewModel) {
                     .width(3.dp)
                     .height(56.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(Color(0xFF745ABC)),
+                    .background(CastmosColors.ChartBar),
             )
             Column(Modifier.padding(horizontal = 13.dp, vertical = 11.dp)) {
-                Text(destination?.title ?: "Sharing preview", style = CastmosType.Title, color = CastmosColors.TextPrimary)
+                Text(destination?.title ?: "Sharing preview", style = CastmosType.Title, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     destination?.body ?: "Choose a destination to see a preview. Sharing stays inside this prototype.",
                     style = CastmosType.BodySmall,
-                    color = CastmosColors.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -252,8 +260,8 @@ fun ShareOverlay(vm: CastmosViewModel) {
         OutlineButton(
             text = "Done",
             onClick = vm::popOverlay,
-            background = CastmosColors.Surface,
-            border = Color(0xFF665187),
+            background = MaterialTheme.colorScheme.surface,
+            border = CastmosColors.AccentBorder,
             textColor = CastmosColors.LavenderSoft,
             modifier = Modifier
                 .padding(start = 24.dp, end = 24.dp, top = 16.dp)

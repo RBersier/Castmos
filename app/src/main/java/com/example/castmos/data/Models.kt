@@ -59,11 +59,11 @@ data class ProfileIdentity(
 
 /** Périodes du graphique « Listening stats ». */
 enum class ListeningPeriod(val tabLabel: String) {
-    AllTime("All time"),
-    Last12Months("12mo"),
-    Last30Days("30d"),
-    Last7Days("7d"),
-    Last24Hours("24h"),
+    AllTime("All"),
+    Last12Months("Year"),
+    Last30Days("Month"),
+    Last7Days("Week"),
+    Last24Hours("Day"),
 }
 
 data class ChartBar(val label: String, val minutes: Int)
